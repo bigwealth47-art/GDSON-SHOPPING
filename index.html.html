@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDSON-SHOPPING</title>
+    <link rel="stylesheet" href="project.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="project-page">
+    
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="#home" aria-label="Project home">
+                <span class="brand-logo" aria-hidden="true">G$S</span>
+                <span>GDSON-SHOPPING<span class="brand-mark">.</span></span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a class="nav-link active" href="#home" aria-current="page">Home</a></li>
+                <li><a class="nav-link" href="#about">About</a></li>
+                <li><a class="nav-link" href="#services">Services</a></li>
+                <li><a class="nav-link" href="#contact">Contact</a></li>
+            </ul>
+
+            <a class="nav-cta" id="shop-now" href="#" aria-expanded="false">SHOP-NOW <span aria-hidden="true">↗</span></a>
+        </nav>
+    </header>
+    
+    <section class="signin-section" id="home">
+
+        <div class="shopping-intro">
+    <div class="hero-background-controls" role="group" aria-label="Change Shop Smarter background image">
+        <button type="button" class="hero-background-button" id="hero-background-previous" aria-label="Previous background image">&#8592;</button>
+        <span class="hero-background-count" id="hero-background-count" aria-live="polite">1 / 3</span>
+        <button type="button" class="hero-background-button" id="hero-background-next" aria-label="Next background image">&#8594;</button>
+    </div>
+    <h1><span id="home-typing-line-one">Shop Smarter.</span><br><span id="home-typing-line-two" class="home-typing-cursor">Live Better.</span></h1>
+
+    <p id="home-typing-description">
+        Discover amazing products, great deals
+        and a seamless shopping experience
+        only at GDSON-SHOPPING.
+    </p>
+
+    <div class="shopping-benefits">
+        <p>✓ Top Quality Products</p>
+        <p>✓ Secure Shopping</p>
+        <p>✓ Fast & Reliable Delivery</p>
+    </div>
+    <div class="shopping-benefits-1">
+
+    <div class="benefit-item">
+        <i class="fa-solid fa-truck-fast"></i>
+        <div>
+            <h3>Free & Fast Delivery</h3>
+            <p>Get your orders delivered on time.</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+            <h3>Secure Shopping</h3>
+            <p>Your information is safe with us.</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <i class="fa-solid fa-headset"></i>
+        <div>
+            <h3>24/7 Customer Support</h3>
+            <p>We're always here to help you.</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <i class="fa-solid fa-rotate-left"></i>
+        <div>
+            <h3>Easy Returns</h3>
+            <p>Shop with confidence and peace of mind.</p>
+        </div>
+    </div>
+
+</div>
+</div>
+
+    <div class="shopping-visual">
+        <div class="shopping-decoration"></div>
+
+        <div class="shopping-collection">
+            <h2>
+                <span id="home-collection-line-one">SHOPPING</span><br>
+                <span><span id="home-collection-line-two">COLLECTION</span><br>
+                    <span class="cart-emoji" aria-hidden="true">🛍️</span>
+                    <span class="cart-emoji" aria-hidden="true">🛒</span>
+                </span>
+            </h2>
+            <button type="button" class="view-collection-button" id="view-collection">
+                VIEW COLLECTION <span aria-hidden="true">&#8599;</span>
+            </button>
+        </div>
+
+        <aside class="collection-description" aria-labelledby="collection-description-title">
+            <p class="collection-eyebrow">A BETTER WAY TO SHOP</p>
+            <h2 id="collection-description-title">Find something you’ll love.</h2>
+            <p>Explore thoughtfully selected fashion, useful everyday essentials, and the latest finds—all in one easy place.</p>
+            <a href="#" class="collection-description-link" id="collection-signin-link">Discover our service <span aria-hidden="true">&#8594;</span></a>
+        </aside>
+
+        <div class="shopping-decoration-two"></div>
+    </div>
+
+    <div class="signin-container">
+
+        <p id="signin-required-message" class="signin-required-message" role="alert" hidden>
+            You haven&#8217;t signed in first.
+        </p>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your GDSON-SHOPPING account</p>
+
+        <form class="signin-form" id="signin-form">
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit">Sign In</button>
+
+        </form>
+        <p id="login-message"></p>
+
+        <p class="signup-text">
+            Don't have an account?
+            <a href="signup.html">Create Account</a>
+        </p>
+
+    </div>
+
+</section>
+     <section class="info-section" id="about">
+    <h2>About Us</h2>
+    <p>
+        GDSON-SHOPPING is an online shopping platform
+        created to make shopping simple, convenient
+        and enjoyable. We bring quality products closer
+        to you at affordable prices.
+    </p>
+</section>
+
+<section class="info-section" id="services">
+    <h2>Our Services</h2>
+    <p>
+        We offer quality products, easy online ordering,
+        secure shopping, reliable delivery and customer support.
+    </p>
+</section>
+
+<section class="info-section" id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: bigwealth47@gmail.com</p>
+    <p>Phone: +234 9116168608</p>
+</section>
+
+    <script src="project.js" defer></script>
+</body>
+</html>
+
+
+
+
