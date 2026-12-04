@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDSON-SHOPPING | Shop</title>
+    <script src="project.js" defer></script>
+    <link rel="stylesheet" href="project.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <header class="shopping-header">
+
+    <a class="shopping-brand" href="project.html" aria-label="GDSON Shopping home">
+        <span class="brand-logo" aria-hidden="true">G$S</span>
+        <span>GDSON-SHOPPING</span>
+    </a>
+
+    <nav class="shopping-nav">
+        <a href="project.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
+        <a href="#" id="shop-link"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Shop</a>
+        <a href="#" id="categories-link">Categories ▼</a>
+<div class="category-dropdown" id="category-dropdown">
+        <a href="#wristwatches">Wristwatches</a>
+        <a href="#accessories">Accessories</a>
+        <a href="#appliances">Appliances</a>
+        <a href="#electronics">Electronics</a>
+        <a href="#fashion">Fashion</a>
+
+</div>
+    
+    </nav>
+<div class="cart">
+    <a href="#" id="cart-button">
+        🛒 Cart
+        <span id="cart-count">0</span>
+    </a>
+</div>
+
+</header>
+   
+    <main>
+        <div class="shopping-search-panel shopping-search-bar" id="shopping-search-panel">
+                <div class="shopping-search">
+                    <div class="search-field-wrap">
+                        <input type="text" id="search-input" placeholder="Search for products..."
+                               autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions">
+                        <div id="search-suggestions" class="search-suggestions" role="listbox"></div>
+                    </div>
+                    <button type="button" id="search-button">Search</button>
+                </div>
+                <p id="search-message" class="search-message" role="status" aria-live="polite"></p>
+        </div>
+
+        <section class="shop-welcome-panel" aria-label="Welcome to GDSON Shopping">
+            <section class="shopping-intro shop-page-hero" id="shop-page-hero">
+                <div class="shop-hero-background-controls" role="group" aria-label="Change welcome background image">
+                    <button type="button" id="shop-hero-previous" aria-label="Previous background image">&#8592;</button>
+                    <span id="shop-hero-count" aria-live="polite">1 / 3</span>
+                    <button type="button" id="shop-hero-next" aria-label="Next background image">&#8594;</button>
+                </div>
+                <h1>Welcome to GDSON-SHOPPING</h1>
+                <p>Discover quality products at affordable prices.</p>
+            </section>
+        </section>
+
+        <section class="product-categories shop-page-categories" aria-label="Shop by category">
+            <h2>Shop By Category <span aria-hidden="true">🛍️🛒</span></h2>
+            <div class="shop-category-links">
+                <a href="#wristwatches">Wristwatches</a>
+                <a href="#accessories">Accessories</a>
+                <a href="#appliances">Appliances</a>
+                <a href="#electronics">Electronics</a>
+                <a href="#fashion">Fashion</a>
+            </div>
+        </section>
+
+        <section class="featured-products">
+            <h2>Featured Products</h2>
+            <section class="featured-products" id="wristwatches">
+    <p class="section-description">Explore our latest wristwatch collection.</p>
+
+    <div class="product-container">
+
+       <!-- WATCH 1 -->
+<!-- WATCH 1 -->
+<div class="product-card"
+     data-name="Classic Wristwatch"
+     data-price="₦45,000"
+     data-image1="images/wristwatches/wrs1.jpg"
+     data-image2="images/wristwatches/wrs2.jpg"
+     data-image3="images/wristwatches/wrs3.jpg"
+     data-rating="5"
+     data-description="A stylish classic wristwatch designed for everyday use.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs3.jpg"
+             class="main-image"
+             alt="Classic Wristwatch">
+    </div>
+
+    <div class="product-info">
+        <h3>Classic Wristwatch</h3>
+
+        <p class="product-price">₦45,000</p>
+
+        <button type="button" class="view-details">
+            View Details
+        </button>
+
+        <button type="button" class="add-to-cart">
+            Add to Cart
+        </button>
+    </div>
+</div>
+
+    
+     <!-- WATCH 2 -->
+<div class="product-card"
+     data-name="Luxury Chronograph Wristwatch"
+     data-price="₦58,000"
+     data-image1="images/wristwatches/wrs4.jpg"
+     data-image2="images/wristwatches/wrs5.jpg"
+     data-image3="images/wristwatches/wrs6.jpg"
+     data-rating="5"
+     data-description="A premium chronograph wristwatch with a sophisticated design, perfect for formal occasions and everyday elegance.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs4.jpg" class="main-image" alt="Luxury Chronograph Wristwatch">
+    </div>
+
+    <div class="product-info">
+        <h3>Luxury Chronograph Wristwatch</h3>
+        <p class="product-price">₦58,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+<!-- WATCH 3 -->
+<div class="product-card"
+     data-name="Classic Leather Strap Watch"
+     data-price="₦42,000"
+     data-image1="images/wristwatches/wrs7.jpg"
+     data-image2="images/wristwatches/wrs8.jpg"
+     data-image3="images/wristwatches/wrs9.jpg"
+     data-rating="4"
+     data-description="A timeless wristwatch featuring a refined leather strap and a clean dial design.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs7.jpg" class="main-image" alt="Classic Leather Strap Watch">
+    </div>
+
+    <div class="product-info">
+        <h3>Classic Leather Strap Watch</h3>
+        <p class="product-price">₦42,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- WATCH 4 -->
+<div class="product-card"
+     data-name="Premium Stainless Steel Watch"
+     data-price="₦65,000"
+     data-image1="images/wristwatches/wrs11.jpg"
+     data-image2="images/wristwatches/wrs12.jpg"
+     data-image3="images/wristwatches/wrs13.jpg"
+     data-rating="5"
+     data-description="A stylish stainless steel wristwatch with a durable finish and a modern premium appearance.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs11.jpg" class="main-image" alt="Premium Stainless Steel Watch">
+    </div>
+
+    <div class="product-info">
+        <h3>Premium Stainless Steel Watch</h3>
+        <p class="product-price">₦65,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- WATCH 5 -->
+<div class="product-card"
+     data-name="Minimalist Fashion Wristwatch"
+     data-price="₦38,000"
+     data-image1="images/wristwatches/wrs14.jpg"
+     data-image2="images/wristwatches/wrs15.jpg"
+     data-image3="images/wristwatches/wrs16.jpg"
+     data-rating="4"
+     data-description="A minimalist wristwatch with a simple, elegant dial designed for people who appreciate clean fashion.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs14.jpg" class="main-image" alt="Minimalist Fashion Wristwatch">
+    </div>
+
+    <div class="product-info">
+        <h3>Minimalist Fashion Wristwatch</h3>
+        <p class="product-price">₦38,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- WATCH 6 -->
+<div class="product-card"
+     data-name="Executive Luxury Wristwatch"
+     data-price="₦75,000"
+     data-image1="images/wristwatches/wrs17.jpg"
+     data-image2="images/wristwatches/wrs18.jpg"
+     data-image3="images/wristwatches/wrs19.jpg"
+     data-rating="5"
+     data-description="An executive-style luxury wristwatch designed with a bold appearance and elegant detailing.">
+
+    <div class="product-image">
+        <img src="images/wristwatches/wrs17.jpg" class="main-image" alt="Executive Luxury Wristwatch">
+    </div>
+
+    <div class="product-info">
+        <h3>Executive Luxury Wristwatch</h3>
+        <p class="product-price">₦75,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+
+       
+
+</section>
+        </section>
+        <!-- ACCESSORIES SECTION -->
+
+<section class="featured-products" id="accessories">
+
+    <h2>Our Accessories Collection</h2>
+    <p class="section-description">
+        Discover stylish accessories to complete your look.
+    </p>
+
+    <div class="product-container">
+
+      <!-- ACCESSORY 1 -->
+<div class="product-card"
+     data-name="Classic Fashion Sunglasses"
+     data-price="₦168,000"
+     data-image1="images/accessories/As1.jpg"
+     data-image2="images/accessories/As2.jpg"
+     data-image3="images/accessories/As3.jpg"
+     data-rating="5"
+     data-description="Stylish classic sunglasses designed to complement everyday outfits.">
+
+    <div class="product-image">
+        <img src="images/accessories/As1.jpg" class="main-image" alt="Classic Fashion Sunglasses">
+    </div>
+
+    <div class="product-info">
+        <h3>Classic Fashion Sunglasses</h3>
+        <p class="product-price">₦168,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- ACCESSORY 2 -->
+<div class="product-card"
+     data-name="Premium Leather Wallet"
+     data-price="₦165,000"
+     data-image1="images/accessories/As4.jpg"
+     data-image2="images/accessories/As5.jpg"
+     data-image3="images/accessories/As6.jpg"
+     data-rating="5"
+     data-description="A premium leather wallet with a practical design for keeping your essentials organized.">
+
+    <div class="product-image">
+        <img src="images/accessories/As4.jpg" class="main-image" alt="Premium Leather Wallet">
+    </div>
+
+    <div class="product-info">
+        <h3>Premium Necklace</h3>
+        <p class="product-price">₦165,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- ACCESSORY 3 -->
+<div class="product-card"
+     data-name="Luxury Handbag"
+     data-price="₦305,000"
+     data-image1="images/accessories/As7.jpg"
+     data-image2="images/accessories/As8.jpg"
+     data-image3="images/accessories/As9.jpg"
+     data-rating="5"
+     data-description="An elegant handbag designed to add a sophisticated touch to your everyday style.">
+
+    <div class="product-image">
+        <img src="images/accessories/As7.jpg" class="main-image" alt="Luxury Handbag">
+    </div>
+
+    <div class="product-info">
+        <h3>Luxury Bracelet</h3>
+        <p class="product-price">₦305,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- ACCESSORY 4 -->
+<div class="product-card"
+     data-name="Fashion Baseball Cap"
+     data-price="₦1.200,000"
+     data-image1="images/accessories/As10.jpg"
+     data-image2="images/accessories/As11.jpg"
+     data-image3="images/accessories/As12.jpg"
+     data-rating="4"
+     data-description="A comfortable and fashionable baseball cap suitable for casual outfits.">
+
+    <div class="product-image">
+        <img src="images/accessories/As10.jpg" class="main-image" alt="Fashion Baseball Cap">
+    </div>
+
+    <div class="product-info">
+        <h3>Luxury Handbag</h3>
+        <p class="product-price">₦1.200,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- ACCESSORY 5 -->
+<div class="product-card"
+     data-name="Elegant Fashion Necklace"
+     data-price="₦120,000"
+     data-image1="images/accessories/As13.jpg"
+     data-image2="images/accessories/As14.jpg"
+     data-image3="images/accessories/As15.jpg"
+     data-rating="5"
+     data-description="A beautiful fashion necklace designed to complement both casual and formal outfits.">
+
+    <div class="product-image">
+        <img src="images/accessories/As13.jpg" class="main-image" alt="Elegant Fashion Necklace">
+    </div>
+
+    <div class="product-info">
+        <h3>Fashion Baseball Cap</h3>
+        <p class="product-price">₦120,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- ACCESSORY 6 -->
+<div class="product-card"
+     data-name="Premium Leather Belt"
+     data-price="₦156,000"
+     data-image1="images/accessories/As16.jpg"
+     data-image2="images/accessories/As17.jpg"
+     data-image3="images/accessories/As18.jpg"
+     data-rating="4"
+     data-description="A durable and stylish leather belt suitable for everyday and formal wear.">
+
+    <div class="product-image">
+        <img src="images/accessories/As16.jpg" class="main-image" alt="Premium Leather Belt">
+    </div>
+
+    <div class="product-info">
+        <h3>Premium Leather Belt</h3>
+        <p class="product-price">₦156,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+
+</section>
+
+       <!-- APPLIANCES SECTION -->
+<section class="featured-products" id="appliances">
+
+    <h2>Home Appliances</h2>
+
+    <p class="section-description">
+        Discover quality home appliances designed to make everyday living easier, faster and more convenient.
+    </p>
+
+    <div class="product-container">
+<div class="product-card"
+     data-name="Premium Blender"
+     data-price="₦45,000"
+     data-image1="images/appliances/app1.jpg"
+     data-image2="images/appliances/app2.jpg"
+     data-image3="images/appliances/app3.jpg"
+     data-rating="5"
+     data-description="A powerful kitchen blender designed for preparing smoothies, juices and other everyday recipes.">
+
+    <div class="product-image">
+        <img src="images/appliances/app1.jpg" class="main-image" alt="Premium Blender">
+    </div>
+
+    <div class="product-info">
+        <h3>Premium Blender</h3>
+        <p class="product-price">₦45,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- APPLIANCE 2 -->
+<div class="product-card"
+     data-name="Digital Microwave Oven"
+     data-price="₦120,000"
+     data-image1="images/appliances/app4.jpg"
+     data-image2="images/appliances/app5.jpg"
+     data-image3="images/appliances/app6.jpg"
+     data-rating="5"
+     data-description="A modern digital microwave oven designed for quick heating, cooking and convenient meal preparation.">
+
+    <div class="product-image">
+        <img src="images/appliances/app4.jpg" class="main-image" alt="Digital Microwave Oven">
+    </div>
+
+    <div class="product-info">
+        <h3>Digital Microwave Oven</h3>
+        <p class="product-price">₦120,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- APPLIANCE 3 -->
+<div class="product-card"
+     data-name="Electric Kettle"
+     data-price="₦28,000"
+     data-image1="images/appliances/app7.jpg"
+     data-image2="images/appliances/app8.jpg"
+     data-image3="images/appliances/app9.jpg"
+     data-rating="4"
+     data-description="A convenient electric kettle designed to boil water quickly for tea, coffee and other hot drinks.">
+
+    <div class="product-image">
+        <img src="images/appliances/app7.jpg" class="main-image" alt="Electric Kettle">
+    </div>
+
+    <div class="product-info">
+        <h3>Electric Kettle</h3>
+        <p class="product-price">₦28,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- APPLIANCE 4 -->
+<div class="product-card"
+     data-name="Digital Air Fryer"
+     data-price="₦95,000"
+     data-image1="images/appliances/app10.jpg"
+     data-image2="images/appliances/app11.jpg"
+     data-image3="images/appliances/app12.jpg"
+     data-rating="5"
+     data-description="A modern air fryer designed for convenient cooking with little or no added oil.">
+
+    <div class="product-image">
+        <img src="images/appliances/app10.jpg" class="main-image" alt="Digital Air Fryer">
+    </div>
+
+    <div class="product-info">
+        <h3>Digital Air Fryer</h3>
+        <p class="product-price">₦95,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- APPLIANCE 5 -->
+<div class="product-card"
+     data-name="Double Door Refrigerator"
+     data-price="₦450,000"
+     data-image1="images/appliances/app13.jpg"
+     data-image2="images/appliances/app14.jpg"
+     data-image3="images/appliances/app15.jpg"
+     data-rating="5"
+     data-description="A spacious double-door refrigerator designed to keep food and drinks fresh while providing organized storage.">
+
+    <div class="product-image">
+        <img src="images/appliances/app13.jpg" class="main-image" alt="Double Door Refrigerator">
+    </div>
+
+    <div class="product-info">
+        <h3>Double Door Refrigerator</h3>
+        <p class="product-price">₦450,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+<!-- APPLIANCE 6 -->
+<div class="product-card"
+     data-name="Automatic Washing Machine"
+     data-price="₦280,000"
+     data-image1="images/appliances/app16.jpg"
+     data-image2="images/appliances/app17.jpg"
+     data-image3="images/appliances/app18.jpg"
+     data-rating="4"
+     data-description="An automatic washing machine designed to make everyday laundry easier and more convenient.">
+
+    <div class="product-image">
+        <img src="images/appliances/app16.jpg" class="main-image" alt="Automatic Washing Machine">
+    </div>
+
+    <div class="product-info">
+        <h3>Automatic Washing Machine</h3>
+        <p class="product-price">₦280,000</p>
+        <button type="button" class="view-details">View Details</button>
+        <button type="button" class="add-to-cart">Add to Cart</button>
+    </div>
+</div>
+
+    </div>
+</section>
+<!-- ELECTRONICS SECTION -->
+<section class="featured-products" id="electronics">
+
+    <h2>Electronics</h2>
+
+    <p class="section-description">
+        Discover modern electronics designed to keep you connected, entertained and productive.
+    </p>
+
+    <div class="product-container">
+
+        <!-- ELECTRONIC 1 -->
+        <div class="product-card"
+             data-name="Wireless Headphones"
+             data-price="₦45,000"
+             data-image1="images/electronics/elec1.jpg"
+             data-image2="images/electronics/elec2.jpg"
+             data-image3="images/electronics/elec3.jpg"
+             data-rating="5"
+             data-description="Premium wireless headphones designed for comfortable listening and clear sound quality.">
+            <div class="product-image">
+                <img src="images/electronics/elec1.jpg" class="main-image" alt="Wireless Headphones">
+            </div>
+            <div class="product-info">
+                <h3>Wireless Headphones</h3>
+                <p class="product-price">₦45,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 2 -->
+        <div class="product-card"
+             data-name="Smartphone Iphone 18 Pro Max||Burgundy Red,||Glacial Blue,||Midnight Black.||256GB,512GB,1TB||"
+             data-price="₦2.750,000"
+             data-image1="images/electronics/elec4.jpg"
+             data-image2="images/electronics/elec5.jpg"
+             data-image3="images/electronics/elec6.jpg"
+             data-image4="images/electronics/elec37.jpg"
+             data-rating="5"
+             data-description="A modern smartphone designed for communication, photography and everyday productivity.">
+            <div class="product-image">
+                <img src="images/electronics/elec4.jpg" class="main-image" alt="Smartphone">
+            </div>
+            <div class="product-info">
+                <h3>Smartphone</h3>
+                <p class="product-price">₦2.750,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 3 -->
+        <div class="product-card"
+             data-name="Bluetooth Speaker"
+             data-price="₦238,000"
+             data-image1="images/electronics/elec7.jpg"
+             data-image2="images/electronics/elec8.jpg"
+             data-image3="images/electronics/elec9.jpg"
+             data-rating="4"
+             data-description="A portable Bluetooth speaker designed for convenient wireless music playback.">
+            <div class="product-image">
+                <img src="images/electronics/elec7.jpg" class="main-image" alt="Bluetooth Speaker">
+            </div>
+            <div class="product-info">
+                <h3>Bluetooth Speaker</h3>
+                <p class="product-price">₦238,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 4 -->
+        <div class="product-card"
+             data-name="Laptop"
+             data-price="₦1.750,000"
+             data-image1="images/electronics/elec10.jpg"
+             data-image2="images/electronics/elec11.jpg"
+             data-image3="images/electronics/elec12.jpg"
+             data-rating="5"
+             data-description="A laptop designed for productivity and performance.MaCBook Pro with M1 chip, 16GB RAM, 512GB SSD, and a stunning Retina display for professionals and creatives.">
+            <div class="product-image">
+                <img src="images/electronics/elec10.jpg" class="main-image" alt="Laptop">
+            </div>
+            <div class="product-info">
+                <h3>Laptop</h3>
+                <p class="product-price">₦1.750,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 5 -->
+        <div class="product-card"
+             data-name="Smartwatch"
+             data-price="₦485,000"
+             data-image1="images/electronics/elec13.jpg"
+             data-image2="images/electronics/elec14.jpg"
+             data-image3="images/electronics/elec15.jpg"
+             data-image4="images/electronics/elec38.jpg"
+             data-rating="4"
+             data-description="A modern smartwatch with convenient everyday connectivity and smart features.">
+            <div class="product-image">
+                <img src="images/electronics/elec13.jpg" class="main-image" alt="Smartwatch">
+            </div>
+            <div class="product-info">
+                <h3>Smartwatch</h3>
+                <p class="product-price">₦485,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 6 -->
+        <div class="product-card"
+             data-name="Gaming Controller"
+             data-price="₦65,000"
+             data-image1="images/electronics/elec16.jpg"
+             data-image2="images/electronics/elec17.jpg"
+             data-image3="images/electronics/elec18.jpg"
+             data-image4="images/electronics/elec18.jpg"
+             data-rating="5"
+             data-description="A responsive gaming controller designed for comfortable and enjoyable gaming sessions.">
+            <div class="product-image">
+                <img src="images/electronics/elec16.jpg" class="main-image" alt="Gaming Controller">
+            </div>
+            <div class="product-info">
+                <h3>Gaming Controller</h3>
+                <p class="product-price">₦65,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 7 -->
+        <div class="product-card"
+             data-name="Digital camera Canon g7x mark iii 📸"
+             data-price="₦350,000"
+             data-image1="images/electronics/elec19.jpg"
+             data-image2="images/electronics/elec20.jpg"
+             data-image3="images/electronics/elec21.jpg"
+             data-rating="5"
+             data-description="A versatile digital camera designed for capturing detailed photographs and memorable moments.">
+            <div class="product-image">
+                <img src="images/electronics/elec19.jpg" class="main-image" alt="Digital Camera">
+            </div>
+            <div class="product-info">
+                <h3>Digital Camera</h3>
+                <p class="product-price">₦350,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 8 -->
+        <div class="product-card"
+             data-name="Tablet"
+             data-price="₦1.280,000"
+             data-image1="images/electronics/elec22.jpg"
+             data-image2="images/electronics/elec23.jpg"
+             data-image3="images/electronics/elec24.jpg"
+             data-rating="4"
+             data-description="A portable tablet designed for browsing, reading, entertainment and productivity.">
+            <div class="product-image">
+                <img src="images/electronics/elec22.jpg" class="main-image" alt="Tablet">
+            </div>
+            <div class="product-info">
+                <h3>Tablet</h3>
+                <p class="product-price">₦1.280,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 9 -->
+        <div class="product-card"
+             data-name="Wireless Earbuds"
+             data-price="₦32,000"
+             data-image1="images/electronics/elec25.jpg"
+             data-image2="images/electronics/elec26.jpg"
+             data-image3="images/electronics/elec27.jpg"
+             data-rating="5"
+             data-description="Compact wireless earbuds designed for convenient listening and clear audio.">
+            <div class="product-image">
+                <img src="images/electronics/elec25.jpg" class="main-image" alt="Wireless Earbuds">
+            </div>
+            <div class="product-info">
+                <h3>Wireless Earbuds</h3>
+                <p class="product-price">₦32,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 10 -->
+        <div class="product-card"
+             data-name="LED Television Hisense 55inch"
+             data-price="₦820,000"
+             data-image1="images/electronics/elec28.jpg"
+             data-image2="images/electronics/elec29.jpg"
+             data-image3="images/electronics/elec30.jpg"
+             data-rating="5"
+             data-description="A modern LED television designed for clear picture quality and home entertainment.">
+            <div class="product-image">
+                <img src="images/electronics/elec28.jpg" class="main-image" alt="LED Television">
+            </div>
+            <div class="product-info">
+                <h3>LED Television Hisense 55inch</h3>
+                <p class="product-price">₦820,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 11 -->
+        <div class="product-card"
+             data-name="Solar inverter,30kva inverter 60kwh battery backup 27kw pv arrays"
+             data-price="₦555,000"
+             data-image1="images/electronics/elec31.jpg"
+             data-image2="images/electronics/elec32.jpg"
+             data-image3="images/electronics/elec33.jpg"
+             data-rating="4"
+             data-description="A portable solar inverter designed to provide reliable power for your devices in off-grid situations.">
+            <div class="product-image">
+                <img src="images/electronics/elec31.jpg" class="main-image" alt="Solar Inverter">
+            </div>
+            <div class="product-info">
+                <h3>Solar Inverter</h3>
+                <p class="product-price">₦555,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC 12 -->
+        <div class="product-card"
+             data-name="Desktop Monitor,MSI 27” 2K 200Hz Gaming Monitor • 27-inch Rapid IPS Display • WQHD 2560 × 1440 (2K) Resolution • 200Hz Refresh Rate • 0.5ms GTG Response Time"
+             data-price="₦490,000"
+             data-image1="images/electronics/elec34.jpg"
+             data-image2="images/electronics/elec35.jpg"
+             data-image3="images/electronics/elec36.jpg"
+             data-rating="5"
+             data-description="A high-quality desktop monitor designed for work, study and entertainment.">
+            <div class="product-image">
+                <img src="images/electronics/elec34.jpg" class="main-image" alt="Desktop Monitor">
+            </div>
+            <div class="product-info">
+                <h3>Desktop Monitor</h3>
+                <p class="product-price">₦490,000</p>
+                <button type="button" class="view-details">View Details</button>
+                <button type="button" class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- FASHION SECTION -->
+
+<section class="featured-products" id="fashion">
+
+    <h2>Fashion Collection</h2>
+    <p>Explore stylish outfits and everyday fashion.</p>
+
+    <div class="product-container">
+
+       <!-- PRODUCT 1 -->
+<div class="product-card"
+    data-name="Men's Casual Shirt"
+    data-price="₦55,000"
+    data-image1="images/fashion/fashion1.jpg"
+    data-image2="images/fashion/fashion2.jpg"
+    data-image3="images/fashion/fashion3.jpg"
+    data-image4="images/fashion/fashion8.jpg"
+    data-rating="5"
+    data-description="A stylish men's casual shirt suitable for everyday wear and outings.">
+
+    <div class="product-image">
+        <img src="images/fashion/fashion1.jpg" class="main-image" alt="Men's Casual Shirt">
+    </div>
+
+    <h3>Men's Casual Shirt</h3>
+    <p>₦55,000</p>
+    <button type="button" class="view-details">View Details</button>
+    <button type="button" class="add-to-cart">Add to Cart</button>
+</div>
+
+        <!-- PRODUCT 2 -->
+<div class="product-card"
+    data-name="Women's Summer Dress"
+    data-price="₦90,000"
+    data-image1="images/fashion/fashion4.jpg"
+    data-image2="images/fashion/fashion5.jpg"
+    data-image3="images/fashion/fashion6.jpg"
+    data-image4="images/fashion/fashion7.jpg"
+    data-rating="5"
+    data-description="A beautiful and comfortable summer dress for casual occasions.">
+
+    <div class="product-image">
+        <img src="images/fashion/fashion4.jpg" class="main-image" alt="Women's Summer Dress">
+    </div>
+
+    <h3>Women's Summer Dress</h3>
+    <p>₦90,000</p>
+    <button type="button" class="view-details">View Details</button>
+    <button type="button" class="add-to-cart">Add to Cart</button>
+</div>
+
+        <!-- PRODUCT 3 -->
+        <div class="product-card"
+            data-name="Men's Denim Jeans"
+            data-price="₦78,000"
+            data-image1="images/fashion/fashion9.jpg"
+            data-image2="images/fashion/fashion10.jpg"
+            data-image3="images/fashion/fashion11.jpg"
+            data-image4="images/fashion/fashion12.jpg"
+            data-rating="4"
+            data-description="Classic denim jeans designed for comfort and a modern everyday look.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion9.jpg" class="main-image" alt="Men's Denim Jeans">
+            </div>
+
+            <h3>Men's Denim Jeans</h3>
+            <p>₦78,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+        <!-- PRODUCT 4 -->
+        <div class="product-card"
+            data-name="Women's Hoodie"
+            data-price="₦75,000"
+            data-image1="images/fashion/fashion13.jpg"
+            data-image2="images/fashion/fashion14.jpg"
+            data-image3="images/fashion/fashion15.jpg"
+            data-image4="images/fashion/fashion16.jpg"
+            data-rating="5"
+            data-description="A comfortable casual hoodie suitable for relaxed everyday outfits.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion13.jpg" class="main-image" alt="Women's Hoodie">
+            </div>
+
+            <h3>Women's Hoodie</h3>
+            <p>₦75,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+        <!-- PRODUCT 5 -->
+        <div class="product-card"
+            data-name="Men's Sneakers"
+            data-price="₦45,000"
+            data-image1="images/fashion/fashion17.jpg"
+            data-image2="images/fashion/fashion18.jpg"
+            data-image3="images/fashion/fashion19.jpg"
+            data-image4="images/fashion/fashion20.jpg"
+            data-rating="5"
+            data-description="Modern everyday sneakers designed for comfort and casual styling.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion17.jpg" class="main-image" alt="Men's Sneakers">
+            </div>
+
+            <h3>Men's Sneakers</h3>
+            <p>₦45,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+        <!-- PRODUCT 6 -->
+        <div class="product-card"
+            data-name="Women's Handbag"
+            data-price="₦38,000"
+            data-image1="images/fashion/fashion21.jpg"
+            data-image2="images/fashion/fashion22.jpg"
+            data-image3="images/fashion/fashion23.jpg"
+            data-image4="images/fashion/fashion24.jpg"
+            data-rating="4"
+            data-description="An elegant handbag designed to complement different outfits and occasions.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion21.jpg" class="main-image" alt="Women's Handbag">
+            </div>
+
+            <h3>Women's Handbag</h3>
+            <p>₦38,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+    </div>
+  <!-- FASHION PRODUCTS 7 AND 8 -->
+
+<div class="fashion-featured-products">
+
+    <!-- LEFT INTRODUCTION SPACE -->
+    <div class="fashion-intro">
+    <h2 class="typing-heading">
+        <span id="typing-text"></span>
+    </h2>
+
+    <p class="typing-description">
+        <span id="typing-description"></span>
+    </p>
+
+    </div>
+
+    <!-- RIGHT PRODUCT AREA -->
+    <div class="fashion-featured-grid">
+
+        <!-- PRODUCT 7 -->
+        <div class="product-card"
+            data-name="Men's Polo Shirt"
+            data-price="₦22,000"
+            data-image1="images/fashion/fashion25.jpg"
+            data-image2="images/fashion/fashion26.jpg"
+            data-image3="images/fashion/fashion27.jpg"
+            data-image4="images/fashion/fashion28.jpg"
+            data-rating="5"
+            data-description="A smart casual polo shirt suitable for everyday wear and outings.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion25.jpg" class="main-image" alt="Men's Polo Shirt">
+            </div>
+
+            <h3>Men's Polo Shirt</h3>
+            <p>₦22,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+        <!-- PRODUCT 8 -->
+        <div class="product-card"
+            data-name="Women's Sneakers,NEW BALANCE 9060 BLANCO NEGRO"
+            data-price="₦42,000"
+            data-image1="images/fashion/fashion29.jpg"
+            data-image2="images/fashion/fashion30.jpg"
+            data-image3="images/fashion/fashion31.jpg"
+            data-image4="images/fashion/fashion32.jpg"
+            data-rating="5"
+            data-description="Stylish and comfortable women's sneakers for everyday activities.">
+
+            <div class="product-image">
+                <img src="images/fashion/fashion29.jpg" class="main-image" alt="Women's Sneakers">
+            </div>
+
+            <h3>Women's Sneakers</h3>
+            <p>₦42,000</p>
+            <button type="button" class="view-details">View Details</button>
+            <button type="button" class="add-to-cart">Add to Cart</button>
+        </div>
+
+    </div>
+</div>
+
+</section>
+
+</main>
+<!-- PRODUCT DETAILS POPUP -->
+<div class="product-modal" id="product-modal" aria-hidden="true">
+
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
+
+        <!-- CLOSE BUTTON -->
+        <button type="button" class="close-modal" id="close-modal">
+            &times;
+        </button>
+
+        <!-- PRODUCT IMAGES -->
+        <div class="modal-images">
+
+            <div class="main-product-image">
+                <img src="" id="modal-main-image" alt="Product image">
+            </div>
+
+            <!-- SMALL IMAGE THUMBNAILS -->
+            <div class="thumbnail-container">
+
+                <img src="" id="thumbnail-1"
+                     class="product-thumbnail" alt="Product view 1">
+
+                <img src="" id="thumbnail-2"
+                     class="product-thumbnail" alt="Product view 2">
+
+                <img src="" id="thumbnail-3"
+                     class="product-thumbnail" alt="Product view 3">
+
+                <img src="" id="thumbnail-4"
+                     class="product-thumbnail" alt="Product view 4">
+
+
+            </div>
+
+        </div>
+
+        <!-- PRODUCT INFORMATION -->
+        <div class="modal-product-info">
+
+            <h2 id="modal-product-name">Product Name</h2>
+
+            <p class="modal-price" id="modal-product-price">
+                ₦0
+            </p>
+
+            <!-- RATINGS -->
+            <div class="product-rating">
+                <span id="modal-rating-stars">★★★★★</span>
+                <span id="modal-rating-number">5.0 / 5</span>
+            </div>
+
+            <p id="modal-product-description">
+                Product description goes here.
+            </p>
+
+            <!-- COLOUR SELECTION -->
+            <div class="product-colours">
+                <h4>Available Colours</h4>
+
+                <button type="button" class="colour-option">Black</button>
+                <button type="button" class="colour-option">Silver</button>
+                <button type="button" class="colour-option">Gold</button>
+            </div>
+
+            <!-- QUANTITY -->
+            <div class="quantity-container">
+                <h4>Quantity</h4>
+
+                <button type="button" id="decrease-quantity">-</button>
+
+                <span id="product-quantity">1</span>
+
+                <button type="button" id="increase-quantity">+</button>
+            </div>
+
+            <!-- ADD TO CART -->
+            <button type="button" class="modal-add-to-cart">
+                Add to Cart
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- SHOPPING CART -->
+<section class="cart-section" id="cart-section">
+
+    <div class="cart-heading">
+        <h2>My Shopping Cart</h2>
+        <button type="button" id="close-cart">✕</button>
+    </div>
+
+    <div id="cart-items">
+        <!-- Products added to cart appear here -->
+    </div>
+
+    <div class="cart-summary">
+        <h3>Total: <span id="cart-total">₦0</span></h3>
+
+        <button type="button" id="checkout-button">
+            Proceed to Checkout
+        </button>
+    </div>
+
+</section>
+</body>
+</html>
