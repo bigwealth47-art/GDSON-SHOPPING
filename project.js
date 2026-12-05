@@ -396,7 +396,7 @@ const shopPageHero = document.getElementById("shop-page-hero");
 const shopHeroPrevious = document.getElementById("shop-hero-previous");
 const shopHeroNext = document.getElementById("shop-hero-next");
 const shopHeroCount = document.getElementById("shop-hero-count");
-const shopHeroImages = ["images/bck1.jpeg", "images/bck2.jpg", "images/bck3.jpg"];
+const shopHeroImages = ["images/bckimg/bck1.jpeg", "images/bckimg/bck2.jpg", "images/bckimg/bck3.jpg"];
 
 if (shopPageHero && shopHeroPrevious && shopHeroNext && shopHeroCount) {
     let shopHeroIndex = 0;
@@ -420,9 +420,9 @@ if (shopPageHero && shopHeroPrevious && shopHeroNext && shopHeroCount) {
 
 // Replace these paths with your own hero background images when you're ready.
 const homeBackgroundImages = [
-    "images/bck1.jpeg",
-    "images/bck2.jpg",
-    "images/bck3.jpg"
+    "images/bckimg/bck1.jpeg",
+    "images/bckimg/bck2.jpg",
+    "images/bckimg/bck3.jpg"
 ];
 const heroBackgroundPrevious = document.getElementById("hero-background-previous");
 const heroBackgroundNext = document.getElementById("hero-background-next");
