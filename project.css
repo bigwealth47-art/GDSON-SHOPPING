@@ -224,7 +224,7 @@ body {
     justify-content: center;
     padding: clamp(30px, 5vw, 58px);
     overflow: hidden;
-    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .24)), var(--shop-hero-image, url("images/bck1.jpeg"));
+    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .24)), var(--hero-image, url("images/bckimg/bck1.jpeg"));
     background-position: center;
     background-size: cover;
     color: #fff;
@@ -441,7 +441,7 @@ body {
     position: absolute;
     z-index: 0;
     inset: 0;
-    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .28)), var(--hero-image, url("images/bck1.jpeg"));
+    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .28)), var(--hero-image, url("images/bckimg/bck1.jpeg"));
     background-size: cover;
     background-position: center;
     transition: background-image 220ms ease;
@@ -640,7 +640,7 @@ body:not(.signup-page) .signin-section {
     padding: 40px;
     
     /* Background image */
-    background-image: url("images/bck1.jpeg");
+    background-image: url("images/bckimg/bck1.jpeg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -1686,7 +1686,7 @@ body {
     color: white;
 }
 .navbar {
-    background-image: url("images/bck1.jpeg");
+    background-image: url("images/bckimg/bck1.jpeg");
     background-size: cover;
     background-position: left center;
     background-repeat: no-repeat;
@@ -1787,7 +1787,7 @@ body {
     inset: 0;
     background:
         linear-gradient(rgba(34, 17, 27, .48), rgba(34, 17, 27, .48)),
-        url("images/bck1.jpeg") center 44% / cover no-repeat;
+        url("images/bckimg/bck1.jpeg") center 44% / cover no-repeat;
     content: "";
 }
 
@@ -1825,7 +1825,7 @@ body {
 .project-page .shopping-visual {
     background:
         linear-gradient(145deg, rgba(255, 255, 255, .73), rgba(245, 220, 231, .78)),
-        url("images/bck1.jpeg") center / cover no-repeat;
+        url("images/bckimg/bck1.jpeg") center / cover no-repeat;
 }
 
 .project-page .shopping-collection {
@@ -2102,7 +2102,7 @@ body {
     flex-direction: column;
     justify-content: center;
     padding: clamp(30px, 5vw, 58px);
-    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .24)), var(--shop-hero-image, url("images/bck1.jpeg"));
+    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .24)), var(--shop-hero-image, url("images/bckimg/bck1.jpeg"));
     background-position: center;
     background-size: cover;
 }
@@ -2388,7 +2388,7 @@ body {
 .fashion-intro {
     background:
         linear-gradient(rgba(255, 247, 251, .78), rgba(239, 232, 251, .78)),
-        url("images/bck2.jpg") center / cover no-repeat;
+        url("images/bckimg/bck2.jpg") center / cover no-repeat;
 }
 
 #checkout-button {
