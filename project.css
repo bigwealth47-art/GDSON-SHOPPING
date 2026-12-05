@@ -3233,3 +3233,22 @@ html[data-theme="light"] .close-checkout {
         font-size: 11px;
     }
 }
+/* FORCE PINK FILTER CONTROLS ON MOBILE */
+
+.catalogue-controls select,
+.catalogue-controls button,
+#category-filter,
+#price-sort,
+#rating-filter,
+#reset-filters {
+    background-color: #ff2678 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 6px;
+}
+
+/* Dropdown options */
+.catalogue-controls select option {
+    background-color: #ffffff;
+    color: #17231f;
+}
