@@ -2649,6 +2649,29 @@ body {
     line-height: 1.35;
 }
 
+.shopping-page #fashion .product-card > p,
+.shopping-page .fashion-featured-products .product-card > p {
+    margin: 0;
+    padding: 0 18px 14px;
+    background: #fff;
+    color: #8a174d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.auth-status-message {
+    margin: 12px 0;
+    font-weight: 700;
+}
+
+.auth-status-message.is-success {
+    color: #176b3a;
+}
+
+.auth-status-message.is-error {
+    color: #a32020;
+}
+
 @media (max-width: 800px) {
     .signup-page .signin-section {
         min-height: calc(100vh - 90px);

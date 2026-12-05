@@ -6,10 +6,43 @@ if (signinForm) {
 
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value.trim();
+        const loginMessage = document.getElementById("login-message");
 
         if (email && password) {
-            window.location.href = "shopping.html";
+            if (loginMessage) {
+                loginMessage.textContent = "Signed in successfully.";
+                loginMessage.classList.remove("is-error");
+                loginMessage.classList.add("is-success");
+            }
+            window.setTimeout(function() {
+                window.location.href = "shopping.html";
+            }, 1200);
         }
+    });
+}
+
+const signupForm = document.getElementById("signup-form");
+
+if (signupForm) {
+    signupForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const password = document.getElementById("signup-password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+        const signupMessage = document.getElementById("signup-message");
+
+        if (!signupMessage) return;
+
+        if (password !== confirmPassword) {
+            signupMessage.textContent = "Passwords do not match. Please try again.";
+            signupMessage.classList.remove("is-success");
+            signupMessage.classList.add("is-error");
+            return;
+        }
+
+        signupMessage.textContent = "Account created successfully.";
+        signupMessage.classList.remove("is-error");
+        signupMessage.classList.add("is-success");
     });
 }
 
@@ -34,6 +67,14 @@ if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
         if (signinPanel) signinPanel.hidden = panel !== "signin";
         if (signupPanel) signupPanel.hidden = panel !== "signup";
         if (signinRequiredMessage) signinRequiredMessage.hidden = true;
+
+        ["login-message", "signup-message"].forEach(function(id) {
+            const message = document.getElementById(id);
+            if (message) {
+                message.textContent = "";
+                message.classList.remove("is-success", "is-error");
+            }
+        });
     }
 
     function openSignin(showRequiredMessage) {
