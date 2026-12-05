@@ -56,6 +56,36 @@
                 </div>
                 <p id="search-message" class="search-message" role="status" aria-live="polite"></p>
         </div>
+        <!-- PRODUCT SORTING AND FILTERING -->
+<div class="catalogue-controls">
+
+    <select id="category-filter">
+        <option value="all">All Categories</option>
+        <option value="wristwatches">Wrist Watches</option>
+        <option value="accessories">Accessories</option>
+        <option value="appliances">Appliances</option>
+        <option value="electronics">Electronics</option>
+        <option value="fashion">Fashion</option>
+    </select>
+
+    <select id="price-sort">
+        <option value="default">Sort By: Default</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+    </select>
+
+    <select id="rating-filter">
+        <option value="all">All Ratings</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars & Above</option>
+        <option value="3">3 Stars & Above</option>
+    </select>
+
+    <button type="button" id="reset-filters">
+        Reset Filters
+    </button>
+
+</div>
 
         <section class="shop-welcome-panel" aria-label="Welcome to GDSON Shopping">
             <section class="shopping-intro shop-page-hero" id="shop-page-hero">
@@ -80,7 +110,7 @@
             </div>
         </section>
 
-        <section class="featured-products">
+        <section class="featured-products" id="wristwatches">
             <h2>Featured Products</h2>
             <section class="featured-products" id="wristwatches">
     <p class="section-description">Explore our latest wristwatch collection.</p>
@@ -680,7 +710,7 @@
         <!-- ELECTRONIC 8 -->
         <div class="product-card"
              data-name="Tablet"
-             data-price="₦1.280,000"
+             data-price="₦820,000"
              data-image1="images/electronics/elec22.jpg"
              data-image2="images/electronics/elec23.jpg"
              data-image3="images/electronics/elec24.jpg"
@@ -691,7 +721,7 @@
             </div>
             <div class="product-info">
                 <h3>Tablet</h3>
-                <p class="product-price">₦1.280,000</p>
+                <p class="product-price">₦820,000</p>
                 <button type="button" class="view-details">View Details</button>
                 <button type="button" class="add-to-cart">Add to Cart</button>
             </div>

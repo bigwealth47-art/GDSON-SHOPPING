@@ -3169,3 +3169,67 @@ html[data-theme="light"] .bank-details {
 html[data-theme="light"] .close-checkout {
     color: #333;
 }
+/* CATALOGUE SORTING AND FILTERING BAR */
+
+/* CATALOGUE FILTER BAR */
+
+.catalogue-controls {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4%;
+    margin: 0;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+/* All controls */
+.catalogue-controls select,
+.catalogue-controls button {
+    padding: 8px 11px;
+    border: none;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Dropdowns */
+.catalogue-controls select {
+    background: #ff2678;
+    color: white;
+    min-width: 125px;
+}
+
+/* Reset button */
+#reset-filters {
+    background: #ff2678;
+    color: white;
+    font-weight: 600;
+}
+
+/* Hover effect */
+.catalogue-controls select:hover,
+#reset-filters:hover {
+    background: #d60055;
+}
+
+/* Mobile screen */
+@media (max-width: 600px) {
+    .catalogue-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        padding: 8px 12px;
+    }
+
+    .catalogue-controls select,
+    .catalogue-controls button {
+        width: 100%;
+        min-width: 0;
+        padding: 8px 5px;
+        font-size: 11px;
+    }
+}
