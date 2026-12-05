@@ -299,7 +299,7 @@
 
 <!-- ACCESSORY 2 -->
 <div class="product-card"
-     data-name="Premium Leather Wallet"
+     data-name="Premium Necklace"
      data-price="₦165,000"
      data-image1="images/accessories/as4.jpg"
      data-image2="images/accessories/as5.jpg"
@@ -1032,20 +1032,10 @@
 
             <!-- SMALL IMAGE THUMBNAILS -->
             <div class="thumbnail-container">
-
-                <img src="" id="thumbnail-1"
-                     class="product-thumbnail" alt="Product view 1">
-
-                <img src="" id="thumbnail-2"
-                     class="product-thumbnail" alt="Product view 2">
-
-                <img src="" id="thumbnail-3"
-                     class="product-thumbnail" alt="Product view 3">
-
-                <img src="" id="thumbnail-4"
-                     class="product-thumbnail" alt="Product view 4">
-
-
+                <img src="" id="thumbnail-1" class="product-thumbnail" alt="Product view 1">
+                <img src="" id="thumbnail-2" class="product-thumbnail" alt="Product view 2">
+                <img src="" id="thumbnail-3" class="product-thumbnail" alt="Product view 3">
+                <img src="" id="thumbnail-4" class="product-thumbnail" alt="Product view 4">
             </div>
 
         </div>
@@ -1055,9 +1045,7 @@
 
             <h2 id="modal-product-name">Product Name</h2>
 
-            <p class="modal-price" id="modal-product-price">
-                ₦0
-            </p>
+            <p class="modal-price" id="modal-product-price">₦0</p>
 
             <!-- RATINGS -->
             <div class="product-rating">
@@ -1065,9 +1053,7 @@
                 <span id="modal-rating-number">5.0 / 5</span>
             </div>
 
-            <p id="modal-product-description">
-                Product description goes here.
-            </p>
+            
 
             <!-- COLOUR SELECTION -->
             <div class="product-colours">
@@ -1094,11 +1080,57 @@
                 Add to Cart
             </button>
 
+            <!-- CUSTOMER REVIEWS -->
+            <div class="product-reviews">
+
+                <h3>Customer Reviews ⭐</h3>
+
+                <div class="review-form">
+
+                    <label for="review-rating">Your Rating</label>
+
+                    <select id="review-rating" required>
+                        <option value="">Select Rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ Very Good</option>
+                        <option value="3">⭐⭐⭐ Good</option>
+                        <option value="2">⭐⭐ Fair</option>
+                        <option value="1">⭐ Poor</option>
+                    </select>
+
+                    <label for="review-comment">Write Your Review</label>
+
+                    <textarea
+                        id="review-comment"
+                        placeholder="Share your experience with this product..."
+                        required
+                    ></textarea>
+
+                    <button type="button" id="submit-review">
+                        Submit Review
+                    </button>
+
+                </div>
+
+                <!-- DISPLAY SUBMITTED REVIEWS -->
+                <div class="reviews-list">
+
+                    <h4>What Customers Say</h4>
+
+                    <div id="product-reviews-list">
+                        <p>No reviews yet. Be the first to review this product!</p>
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
     </div>
 
 </div>
+
 <!-- SHOPPING CART -->
 <section class="cart-section" id="cart-section">
 

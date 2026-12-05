@@ -773,7 +773,109 @@ function getProductPrice(product) {
 
 let selectedProduct = null;
 let selectedQuantity = 1;
+// ==================================
+// CUSTOMER REVIEWS SYSTEM
+// ==================================
 
+const reviewStorageKey = "gdsonProductReviews";
+
+function getProductReviews() {
+    try {
+        return JSON.parse(localStorage.getItem(reviewStorageKey)) || {};
+    } catch (error) {
+        return {};
+    }
+}
+
+function displayProductReviews() {
+    if (!selectedProduct) return;
+
+    const reviewsList = detailsPopup.querySelector("#product-reviews-list");
+
+    if (!reviewsList) return;
+
+    reviewsList.replaceChildren();
+
+    const allReviews = getProductReviews();
+    const productReviews = allReviews[selectedProduct.name] || [];
+
+    if (productReviews.length === 0) {
+        reviewsList.textContent =
+            "No reviews yet. Be the first to review this product!";
+        return;
+    }
+
+    productReviews.forEach(function(review) {
+        const reviewBox = document.createElement("div");
+        reviewBox.className = "customer-review";
+
+        const stars = document.createElement("p");
+        stars.textContent = "⭐".repeat(review.rating);
+
+        const comment = document.createElement("p");
+        comment.textContent = review.comment;
+
+        const customer = document.createElement("small");
+        customer.textContent = "Customer";
+
+        reviewBox.append(stars, comment, customer);
+        reviewsList.appendChild(reviewBox);
+    });
+}
+
+// SUBMIT CUSTOMER REVIEW
+
+detailsPopup.addEventListener("click", function(event) {
+    const submitButton = event.target.closest("#submit-review");
+
+    if (!submitButton) return;
+    if (!selectedProduct) return;
+
+    const ratingInput = detailsPopup.querySelector("#review-rating");
+    const commentInput = detailsPopup.querySelector("#review-comment");
+
+    const rating = Number(ratingInput.value);
+    const comment = commentInput.value.trim();
+
+    if (!rating || rating < 1 || rating > 5) {
+        alert("Please select a rating.");
+        return;
+    }
+
+    if (!comment) {
+        alert("Please write your review.");
+        return;
+    }
+
+    const allReviews = getProductReviews();
+
+    if (!allReviews[selectedProduct.name]) {
+        allReviews[selectedProduct.name] = [];
+    }
+
+    allReviews[selectedProduct.name].push({
+        rating: rating,
+        comment: comment,
+        date: new Date().toLocaleDateString()
+    });
+
+    try {
+        localStorage.setItem(
+            reviewStorageKey,
+            JSON.stringify(allReviews)
+        );
+    } catch (error) {
+        alert("Unable to save your review. Check your browser storage.");
+        return;
+    }
+
+    ratingInput.value = "";
+    commentInput.value = "";
+
+    displayProductReviews();
+
+    alert("Your review has been submitted successfully!");
+});
 document.addEventListener("click", function(event) {
 
     const detailsButton = event.target.closest(".view-details");
@@ -860,9 +962,46 @@ document.addEventListener("click", function(event) {
             <button type="button" class="details-add${productAlreadyInCart ? " added" : ""}">
                 ${productAlreadyInCart ? "✓ Added to Cart" : "Add to Cart"}
             </button>
+            <div class="product-reviews">
+
+    <h3>Customer Reviews ⭐</h3>
+
+    <div class="review-form">
+
+        <label for="review-rating">Your Rating</label>
+
+        <select id="review-rating">
+            <option value="">Select Rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Very Good</option>
+            <option value="3">⭐⭐⭐ Good</option>
+            <option value="2">⭐⭐ Fair</option>
+            <option value="1">⭐ Poor</option>
+        </select>
+
+        <label for="review-comment">Write Your Review</label>
+
+        <textarea
+            id="review-comment"
+            placeholder="Share your experience with this product...">
+        </textarea>
+
+        <button type="button" id="submit-review">
+            Submit Review
+        </button>
+
+    </div>
+
+    <div class="reviews-list">
+        <h4>What Customers Say</h4>
+        <div id="product-reviews-list"></div>
+    </div>
+
+</div>
 
         </div>
     `;
+    displayProductReviews();
 
     detailsPopup.style.display = "flex";
     requestAnimationFrame(function() {
@@ -1440,3 +1579,184 @@ if (searchInput) {
         }
     });
 }
+// ==================================
+// SAVE PRODUCT CATALOGUE FOR ADMIN
+// ==================================
+
+// SAVE STATIC PRODUCTS AND PRESERVE ADMIN PRODUCTS
+function saveProductCatalogueForAdmin() {
+
+    const staticCards = document.querySelectorAll(
+        ".product-card:not(.admin-added-product)"
+    );
+
+    const staticProducts = Array.from(staticCards).map(function(card) {
+
+        const section = card.closest(".featured-products");
+
+        const images = [
+            card.dataset.image1,
+            card.dataset.image2,
+            card.dataset.image3,
+            card.dataset.image4
+        ].filter(Boolean);
+
+        return {
+            name: card.dataset.name ||
+                card.querySelector("h3")?.textContent.trim(),
+
+            price: Number(
+                (card.dataset.price || "").replace(/[^\d.]/g, "")
+            ),
+
+            image: images[0] || "",
+
+            images: images,
+
+            rating: Number(card.dataset.rating || 0),
+
+            category: section ? section.id : "uncategorized",
+
+            description: card.dataset.description || ""
+        };
+    });
+
+    // Keep products created through Admin
+    let savedProducts = [];
+
+    try {
+        savedProducts = JSON.parse(
+            localStorage.getItem("gdsonProducts")
+        ) || [];
+    } catch (error) {
+        console.error("Could not read saved products:", error);
+    }
+
+    const adminProducts = savedProducts.filter(function(product) {
+        return product.source === "admin";
+    });
+
+    const allProducts = [
+        ...staticProducts,
+        ...adminProducts
+    ];
+
+    try {
+        localStorage.setItem(
+            "gdsonProducts",
+            JSON.stringify(allProducts)
+        );
+    } catch (error) {
+        console.error("Unable to save catalogue:", error);
+    }
+
+    displayAdminProductsOnShoppingPage(adminProducts);
+}
+
+
+// DISPLAY ADMIN PRODUCTS IN SHOPPING CATEGORIES
+function displayAdminProductsOnShoppingPage(products) {
+
+    // Remove previously displayed Admin products
+    document.querySelectorAll(".admin-added-product").forEach(function(card) {
+        card.remove();
+    });
+
+    const categoryMap = {
+        wristwatches: "wristwatches",
+        accessories: "accessories",
+        appliances: "appliances",
+        electronics: "electronics",
+        fashion: "fashion"
+    };
+
+    products.forEach(function(product) {
+
+        const category = String(product.category || "")
+            .toLowerCase()
+            .replace(/\s+/g, "");
+
+        const sectionId = categoryMap[category];
+
+        if (!sectionId) return;
+
+        const section = document.getElementById(sectionId);
+
+        if (!section) return;
+
+        const container = section.querySelector(".product-container");
+
+        if (!container) return;
+
+        const images = product.images ||
+            (product.image ? [product.image] : []);
+
+        if (images.length === 0) return;
+
+        const price = Number(
+            String(product.price).replace(/[^\d.]/g, "")
+        );
+
+        // Create product card
+        const card = document.createElement("div");
+
+        card.classList.add("product-card", "admin-added-product");
+
+        card.dataset.name = product.name;
+        card.dataset.price = String(price);
+        card.dataset.rating = product.rating || 0;
+        card.dataset.description = product.description || "";
+
+        images.slice(0, 4).forEach(function(image, index) {
+            card.dataset["image" + (index + 1)] = image;
+        });
+
+        // Product image
+        const imageWrapper = document.createElement("div");
+        imageWrapper.classList.add("product-image");
+
+        const mainImage = document.createElement("img");
+        mainImage.src = images[0];
+        mainImage.alt = product.name;
+        mainImage.classList.add("main-image");
+
+        imageWrapper.appendChild(mainImage);
+
+        // Product information
+        const info = document.createElement("div");
+        info.classList.add("product-info");
+
+        const name = document.createElement("h3");
+        name.textContent = product.name;
+
+        const productPrice = document.createElement("p");
+        productPrice.classList.add("product-price");
+        productPrice.textContent = formatPrice(price);
+
+        const detailsButton = document.createElement("button");
+        detailsButton.type = "button";
+        detailsButton.classList.add("view-details");
+        detailsButton.textContent = "View Details";
+
+        const cartButton = document.createElement("button");
+        cartButton.type = "button";
+        cartButton.classList.add("add-to-cart");
+        cartButton.textContent = "Add to Cart";
+
+        info.appendChild(name);
+        info.appendChild(productPrice);
+        info.appendChild(detailsButton);
+        info.appendChild(cartButton);
+
+        card.appendChild(imageWrapper);
+        card.appendChild(info);
+
+        // Add to the correct category
+        container.appendChild(card);
+
+    });
+}
+
+
+// RUN CATALOGUE CONNECTION
+saveProductCatalogueForAdmin();
