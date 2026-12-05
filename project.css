@@ -2439,6 +2439,10 @@ body {
     position: relative;
 }
 
+.auth-panel[hidden] {
+    display: none !important;
+}
+
 @media (max-width: 800px) {
     .project-page .signin-section.signin-open {
         overflow: visible;
@@ -2597,6 +2601,80 @@ body {
 .signup-page .site-theme-toggle:hover,
 .signup-page .site-theme-toggle:focus-visible {
     background: #a83263;
+}
+
+/* Keep account creation in the same hero position as the sign-in panel. */
+.signup-page .signin-section {
+    position: relative;
+    display: block;
+    min-height: calc(100vh - 90px);
+    padding: 0;
+    overflow: hidden;
+}
+
+.signup-page .shopping-intro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding: clamp(32px, 7vw, 100px);
+    border-radius: 0;
+    background-image: linear-gradient(90deg, rgba(24, 14, 23, .76), rgba(24, 14, 23, .28)), url("images/bckimg/bck1.jpeg");
+}
+
+.signup-page .signin-container {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 7%;
+    width: min(420px, 42%);
+    max-height: calc(100% - 36px);
+    margin: 0;
+    overflow-y: auto;
+    transform: translateY(-50%);
+}
+
+/* Give every fashion product name a clear label against the pastel card. */
+.shopping-page #fashion .product-card > h3,
+.shopping-page .fashion-featured-products .product-card > h3 {
+    display: block;
+    margin: 0;
+    padding: 14px 18px 8px;
+    background: #fff;
+    color: #24132b;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+@media (max-width: 800px) {
+    .signup-page .signin-section {
+        min-height: calc(100vh - 90px);
+        overflow: visible;
+    }
+
+    .signup-page .signin-section::before {
+        position: fixed;
+        z-index: 1200;
+        inset: 0;
+        background: rgba(20, 10, 18, .72);
+        backdrop-filter: blur(5px);
+        content: "";
+    }
+
+    .signup-page .signin-container {
+        position: fixed;
+        z-index: 1201;
+        top: 50%;
+        right: auto;
+        left: 50%;
+        width: min(420px, calc(100vw - 32px));
+        max-width: 420px;
+        max-height: 88vh;
+        transform: translate(-50%, -50%);
+    }
 }
 
 /* The saved theme follows the visitor between pages without changing nav colors. */

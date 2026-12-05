@@ -19,6 +19,8 @@ const infoSections = document.querySelectorAll(".info-section");
 const shoppingIntro = document.querySelector(".shopping-intro");
 const shoppingVisual = document.querySelector(".shopping-visual");
 const signinRequiredMessage = document.getElementById("signin-required-message");
+const signinPanel = document.getElementById("signin-panel");
+const signupPanel = document.getElementById("signup-panel");
 const navLinks = document.querySelectorAll(".nav-link");
 
 if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
@@ -28,7 +30,14 @@ if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
     shoppingVisual.style.display = "flex";
     signinSection.classList.remove("signin-open");
 
+    function showAuthPanel(panel) {
+        if (signinPanel) signinPanel.hidden = panel !== "signin";
+        if (signupPanel) signupPanel.hidden = panel !== "signup";
+        if (signinRequiredMessage) signinRequiredMessage.hidden = true;
+    }
+
     function openSignin(showRequiredMessage) {
+        showAuthPanel("signin");
         infoSections.forEach(function(section) {
             section.style.display = "none";
         });
@@ -50,6 +59,7 @@ if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
     function closeSignin() {
         signinSection.classList.remove("signin-open");
         signinContainer.style.display = "none";
+        showAuthPanel("signin");
         if (signinRequiredMessage) signinRequiredMessage.hidden = true;
         const shopNow = document.getElementById("shop-now");
         if (shopNow) shopNow.setAttribute("aria-expanded", "false");
@@ -57,6 +67,22 @@ if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
 
     const signinClose = document.getElementById("signin-close");
     if (signinClose) signinClose.addEventListener("click", closeSignin);
+
+    const showSignup = document.getElementById("show-signup");
+    if (showSignup) {
+        showSignup.addEventListener("click", function(event) {
+            event.preventDefault();
+            showAuthPanel("signup");
+        });
+    }
+
+    const showSignin = document.getElementById("show-signin");
+    if (showSignin) {
+        showSignin.addEventListener("click", function(event) {
+            event.preventDefault();
+            showAuthPanel("signin");
+        });
+    }
 
     const shopNow = document.getElementById("shop-now");
     if (shopNow) {
