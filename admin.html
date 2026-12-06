@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDSON-SHOPPING | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <h2>GDSON-SHOPPING</h2>
+            <p>Admin Panel</p>
+
+            <nav>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#products">Products</a>
+                <a href="#customers">Customers</a>
+                <a href="#orders">Orders</a>
+                <a href="#sales">Sales Reports</a>
+                <a href="shopping.html">Back to Store</a>
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            <header class="admin-header">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Manage your GDSON-SHOPPING store.</p>
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD OVERVIEW -->
+            <section id="dashboard" class="admin-section">
+
+                <h2>Store Overview</h2>
+
+                <div class="admin-stats">
+
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <p id="total-products">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Customers</h3>
+                        <p id="total-customers">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <p id="total-orders">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Sales</h3>
+                        <p id="total-sales">₦0</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PRODUCT MANAGEMENT -->
+            <section id="products" class="admin-section">
+
+                <h2>Product Management</h2>
+
+                <button type="button" id="add-product-btn">
+                    Add Product
+                </button>
+
+
+                <!-- ADD PRODUCT FORM -->
+                <div id="add-product-form"
+                     class="add-product-form"
+                     style="display: none;">
+
+                    <h2>Add New Product</h2>
+
+                    <form id="product-form">
+
+                        <label for="new-product-name">
+                            Product Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="new-product-name"
+                            placeholder="Enter product name"
+                            required
+                        >
+
+
+                        <label for="new-product-price">
+                            Product Price (₦)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="new-product-price"
+                            min="1"
+                            placeholder="Enter product price"
+                            required
+                        >
+
+
+                        <label for="new-product-category">
+                            Product Category
+                        </label>
+
+                        <select id="new-product-category" required>
+
+                            <option value="">Select Category</option>
+                            <option value="wristwatches">Wrist Watches</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="appliances">Appliances</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="fashion">Fashion</option>
+
+                        </select>
+
+
+                      <!-- PRODUCT IMAGE UPLOAD BOXES -->
+
+<div class="image-upload-grid">
+
+    <label class="image-upload-box" for="new-product-image-1">
+        <span>ADD IMAGE</span>
+        <strong>+</strong>
+        <img id="preview-image-1" class="image-preview" alt="Image 1 preview">
+        <input type="file" id="new-product-image-1" accept="image/*" required>
+    </label>
+
+    <label class="image-upload-box" for="new-product-image-2">
+        <span>ADD IMAGE</span>
+        <strong>+</strong>
+        <img id="preview-image-2" class="image-preview" alt="Image 2 preview">
+        <input type="file" id="new-product-image-2" accept="image/*" required>
+    </label>
+
+    <label class="image-upload-box" for="new-product-image-3">
+        <span>ADD IMAGE</span>
+        <strong>+</strong>
+        <img id="preview-image-3" class="image-preview" alt="Image 3 preview">
+        <input type="file" id="new-product-image-3" accept="image/*" required>
+    </label>
+
+    <label class="image-upload-box" for="new-product-image-4">
+        <span>ADD IMAGE (OPTIONAL)</span>
+        <strong>+</strong>
+        <img id="preview-image-4" class="image-preview" alt="Image 4 preview">
+        <input type="file" id="new-product-image-4" accept="image/*">
+    </label>
+
+</div>
+
+                        <!-- DESCRIPTION -->
+
+                        <label for="new-product-description">
+                            Product Description
+                        </label>
+
+                        <textarea
+                            id="new-product-description"
+                            placeholder="Describe the product"
+                            required
+                        ></textarea>
+
+
+                        <button type="submit">
+                            Save Product
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- PRODUCT LIST -->
+
+                <div id="admin-product-list"></div>
+
+            </section>
+
+
+            <!-- CUSTOMER MANAGEMENT -->
+            <section id="customers" class="admin-section">
+
+                <h2>Customer Management</h2>
+
+                <div id="admin-customer-list">
+                    No customer records available yet.
+                </div>
+
+            </section>
+
+
+            <!-- ORDER MANAGEMENT -->
+            <section id="orders" class="admin-section">
+
+                <h2>Order Management</h2>
+
+                <div id="admin-order-list">
+                    No orders available yet.
+                </div>
+
+            </section>
+
+
+            <!-- SALES REPORTS -->
+            <section id="sales" class="admin-section">
+
+                <h2>Sales Reports</h2>
+
+                <div class="chart-container">
+                    <canvas id="sales-chart"></canvas>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- ADMIN JAVASCRIPT -->
+    <script src="admin.js"></script>
+
+</body>
+</html>
