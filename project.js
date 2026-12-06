@@ -793,7 +793,7 @@ document.head.appendChild(popupStyle);
 // ==================================
 
 function formatPrice(price) {
-    return "₦" + price.toLocaleString("en-NG");
+    return "\u20A6" + price.toLocaleString("en-NG");
 }
 
 function getProductPrice(product) {
@@ -1365,12 +1365,19 @@ const giftCardCode = document.getElementById("gift-card-code");
 const redeemCode = document.getElementById("redeem-code");
 
 const notification = document.getElementById("payment-notification");
+const closePaymentNotification = document.getElementById("close-payment-notification");
+const continueShoppingButton = document.getElementById("continue-shopping");
+const paymentSuccessOrderId = document.getElementById("payment-success-order-id");
+const paymentSuccessItems = document.getElementById("payment-success-items");
+const paymentSuccessTotal = document.getElementById("payment-success-total");
 const transferAmount = document.getElementById("transfer-amount");
 const giftCardAmount = document.getElementById("gift-card-amount");
 
 if (checkoutButton && checkoutSection && closeCheckout && paymentBack && paymentOptions &&
     bankOption && giftOption && bankSection && giftSection && transferCompleted &&
-    giftCardCode && redeemCode && notification && transferAmount && giftCardAmount) {
+    giftCardCode && redeemCode && notification && closePaymentNotification && continueShoppingButton &&
+    paymentSuccessOrderId && paymentSuccessItems && paymentSuccessTotal &&
+    transferAmount && giftCardAmount) {
 
     function returnToPaymentOptions() {
         bankSection.style.display = "none";
@@ -1428,23 +1435,61 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
     });
 
     document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !notification.hidden) {
+            closeOrderConfirmation();
+            return;
+        }
         if (event.key === "Escape" && checkoutSection.style.display === "flex") {
             closePaymentPopup();
         }
     });
 
-    function showPaymentNotification(message) {
-        notification.textContent = message;
-        notification.style.display = "block";
-        window.clearTimeout(showPaymentNotification.timeoutId);
-        showPaymentNotification.timeoutId = window.setTimeout(function() {
-            notification.style.display = "none";
-        }, 5000);
+    function showOrderConfirmation(order) {
+        paymentSuccessOrderId.textContent = order.orderID;
+        paymentSuccessTotal.textContent = formatPrice(order.total);
+        paymentSuccessItems.replaceChildren();
+
+        order.items.forEach(function(item) {
+            const row = document.createElement("div");
+            row.className = "payment-success-item";
+
+            const name = document.createElement("span");
+            name.textContent = item.name;
+
+            const subtotal = document.createElement("strong");
+            subtotal.textContent = formatPrice(item.subtotal);
+
+            row.append(name, subtotal);
+            paymentSuccessItems.appendChild(row);
+        });
+
+        notification.hidden = false;
+        notification.style.display = "flex";
+        closePaymentNotification.focus();
     }
 
+    function closeOrderConfirmation() {
+        notification.hidden = true;
+        notification.style.display = "none";
+    }
+
+    closePaymentNotification.addEventListener("click", closeOrderConfirmation);
+    continueShoppingButton.addEventListener("click", function() {
+        closeOrderConfirmation();
+        const catalogue = document.getElementById("wristwatches");
+        if (catalogue) catalogue.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    notification.addEventListener("click", function(event) {
+        if (event.target === notification) closeOrderConfirmation();
+    });
+
     transferCompleted.addEventListener("click", function() {
+        const order = createCustomerOrder("Bank Transfer");
+        if (!order) return;
+        cart = [];
+        updateCart();
         closePaymentPopup();
-        showPaymentNotification("✔ Payment received successfully!");
+        showOrderConfirmation(order);
     });
 
     giftCardCode.addEventListener("input", function() {
@@ -1461,8 +1506,12 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
             return;
         }
 
+        const order = createCustomerOrder("Gift Card");
+        if (!order) return;
+        cart = [];
+        updateCart();
         closePaymentPopup();
-        showPaymentNotification("✔ Card Redeemed Successfully! Payment has been received.");
+        showOrderConfirmation(order);
         giftCardCode.value = "";
     });
 }
@@ -1794,3 +1843,93 @@ function displayAdminProductsOnShoppingPage(products) {
 
 // RUN CATALOGUE CONNECTION
 saveProductCatalogueForAdmin();
+
+
+// ==========================================
+// GDSON-SHOPPING ORDER MANAGEMENT
+// ==========================================
+
+const orderStorageKey = "gdsonOrders";
+
+function createCustomerOrder(paymentMethod) {
+
+    if (!cart || cart.length === 0) {
+        alert("Your cart is empty. Please add products before checkout.");
+        return null;
+    }
+
+    let orders = [];
+
+    try {
+        orders = JSON.parse(localStorage.getItem(orderStorageKey)) || [];
+    } catch (error) {
+        orders = [];
+    }
+
+    const orderItems = cart.map(function(item) {
+
+        const price = typeof item.price === "number"
+            ? item.price
+            : Number(String(item.price).replace(/[^\d.-]/g, ""));
+
+        return {
+            name: item.name,
+            price: price,
+            image: item.image,
+            quantity: item.quantity,
+            subtotal: price * item.quantity
+        };
+
+    });
+
+    const total = orderItems.reduce(function(sum, item) {
+        return sum + item.subtotal;
+    }, 0);
+
+    let nextOrderTimestamp = Date.now();
+    let orderID = "GDS-" + nextOrderTimestamp;
+    while (orders.some(function(existingOrder) {
+        return existingOrder.orderID === orderID;
+    })) {
+        nextOrderTimestamp++;
+        orderID = "GDS-" + nextOrderTimestamp;
+    }
+
+    const order = {
+
+        orderID: orderID,
+
+        date: new Date().toLocaleString(),
+
+        customer: "Guest",
+
+        items: orderItems,
+
+        total: total,
+
+        paymentMethod: paymentMethod,
+
+        status: "Paid"
+
+    };
+
+    orders.unshift(order);
+
+    try {
+
+        localStorage.setItem(
+            orderStorageKey,
+            JSON.stringify(orders)
+        );
+
+        return order;
+
+    } catch (error) {
+
+        console.error("Unable to save order:", error);
+        alert("Unable to save your order. Please try again.");
+
+        return null;
+    }
+}
+

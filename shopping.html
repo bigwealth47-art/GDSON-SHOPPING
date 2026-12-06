@@ -1151,7 +1151,24 @@
         </button>
     </div>
     <!-- PAYMENT NOTIFICATION -->
-<div id="payment-notification" class="payment-notification"></div>
+<div id="payment-notification" class="payment-notification" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" hidden>
+    <div class="payment-success-card">
+        <button type="button" id="close-payment-notification" class="close-payment-notification" aria-label="Close order confirmation">&times;</button>
+        <h2 id="payment-success-title"><span class="payment-success-check" aria-hidden="true">✓</span> ORDER SUCCESSFUL!</h2>
+        <p class="payment-success-thanks">Thank you for shopping with<br><strong>GDSON-SHOPPING.</strong></p>
+        <p class="payment-success-order-id">Order ID: <strong id="payment-success-order-id"></strong></p>
+        <section class="payment-success-order">
+            <h3>YOUR ORDER</h3>
+            <div id="payment-success-items"></div>
+        </section>
+        <p class="payment-success-total">Total: <strong id="payment-success-total"></strong></p>
+        <p class="payment-success-status">Payment Status: <strong>Confirmed</strong></p>
+        <div class="payment-success-actions">
+            <button type="button" id="continue-shopping" class="success-action-button">Continue Shopping</button>
+            <a href="index.html" class="success-action-button success-home-button">Back to Home</a>
+        </div>
+    </div>
+</div>
 
 <!-- CHECKOUT PAYMENT SECTION -->
 <div id="checkout-section" class="checkout-overlay">

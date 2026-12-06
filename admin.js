@@ -90,6 +90,59 @@ function renderAdminProducts(products) {
     });
 }
 
+// DISPLAY CUSTOMER ORDERS
+function renderAdminOrders() {
+    const orderList = document.getElementById("admin-order-list");
+    const totalOrders = document.getElementById("total-orders");
+    if (!orderList) return;
+
+    let orders = [];
+    try {
+        const savedOrders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
+        orders = Array.isArray(savedOrders) ? savedOrders : [];
+    } catch (error) {
+        orders = [];
+    }
+
+    if (totalOrders) totalOrders.textContent = orders.length;
+    orderList.replaceChildren();
+
+    if (orders.length === 0) {
+        orderList.textContent = "No orders available yet.";
+        return;
+    }
+
+    orders.forEach(function(order) {
+        const orderCard = document.createElement("article");
+        orderCard.className = "admin-order-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Order " + (order.orderID || "Unknown");
+        orderCard.appendChild(heading);
+
+        const metadata = document.createElement("p");
+        metadata.textContent = (order.date || "Date unavailable") +
+            " · " + (order.paymentMethod || "Payment method unavailable") +
+            " · " + (order.status || "Status unavailable");
+        orderCard.appendChild(metadata);
+
+        const items = document.createElement("ul");
+        (Array.isArray(order.items) ? order.items : []).forEach(function(item) {
+            const row = document.createElement("li");
+            row.textContent = (item.quantity || 0) + " × " + (item.name || "Product") +
+                " — ₦" + Number(item.subtotal || 0).toLocaleString();
+            items.appendChild(row);
+        });
+        orderCard.appendChild(items);
+
+        const total = document.createElement("p");
+        total.textContent = "Total: ₦" + Number(order.total || 0).toLocaleString();
+        orderCard.appendChild(total);
+
+        orderList.appendChild(orderCard);
+    });
+}
+
 
 // ==================================
 // COMPRESS SELECTED IMAGES
@@ -163,6 +216,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     renderAdminProducts(adminProducts);
+    renderAdminOrders();
 
 
     // ==================================
