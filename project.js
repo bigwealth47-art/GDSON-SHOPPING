@@ -1354,6 +1354,16 @@ const closeCheckout = document.getElementById("close-checkout");
 const paymentBack = document.getElementById("payment-back");
 const paymentOptions = document.getElementById("payment-options");
 
+// CUSTOMER INFORMATION CHECKOUT
+const customerInfoStep = document.getElementById("customer-info-step");
+const paymentMethodStep = document.getElementById("payment-method-step");
+
+const customerNameInput = document.getElementById("customer-name");
+const customerEmailInput = document.getElementById("customer-email");
+const customerFormError = document.getElementById("customer-form-error");
+
+const confirmCustomerDetails = document.getElementById("confirm-customer-details");
+
 const bankOption = document.getElementById("bank-transfer-option");
 const giftOption = document.getElementById("gift-card-option");
 
@@ -1374,7 +1384,8 @@ const transferAmount = document.getElementById("transfer-amount");
 const giftCardAmount = document.getElementById("gift-card-amount");
 
 if (checkoutButton && checkoutSection && closeCheckout && paymentBack && paymentOptions &&
-    bankOption && giftOption && bankSection && giftSection && transferCompleted &&
+    customerInfoStep && paymentMethodStep && customerNameInput && customerEmailInput &&
+    customerFormError && confirmCustomerDetails && bankOption && giftOption && bankSection && giftSection && transferCompleted &&
     giftCardCode && redeemCode && notification && closePaymentNotification && continueShoppingButton &&
     paymentSuccessOrderId && paymentSuccessItems && paymentSuccessTotal &&
     transferAmount && giftCardAmount) {
@@ -1383,6 +1394,7 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
         bankSection.style.display = "none";
         giftSection.style.display = "none";
         paymentOptions.style.display = "flex";
+        paymentMethodStep.hidden = false;
         paymentBack.hidden = true;
         bankOption.style.display = "";
         giftOption.style.display = "";
@@ -1392,14 +1404,29 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
     }
 
     function showPaymentDetail(section, selectedOption, otherOption) {
-        paymentOptions.style.display = "flex";
+        paymentOptions.style.display = "none";
         paymentBack.hidden = false;
-        selectedOption.style.display = "";
+        paymentMethodStep.hidden = true;
+        selectedOption.style.display = "none";
         otherOption.style.display = "none";
         section.style.display = "block";
         selectedOption.classList.add("active");
         otherOption.classList.remove("active");
         checkoutSection.querySelector(".checkout-container").classList.add("is-payment-detail");
+    }
+
+    function returnToCustomerInformation() {
+        bankSection.style.display = "none";
+        giftSection.style.display = "none";
+        paymentMethodStep.hidden = true;
+        customerInfoStep.hidden = false;
+        paymentOptions.style.display = "flex";
+        paymentBack.hidden = true;
+        bankOption.style.display = "";
+        giftOption.style.display = "";
+        bankOption.classList.remove("active");
+        giftOption.classList.remove("active");
+        checkoutSection.querySelector(".checkout-container").classList.remove("is-payment-detail");
     }
 
     function closePaymentPopup() {
@@ -1410,12 +1437,16 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
     // OPEN CHECKOUT: start with the two choices only.
     checkoutButton.addEventListener("click", function() {
         checkoutSection.style.display = "flex";
+        customerInfoStep.hidden = false;
+        paymentMethodStep.hidden = true;
+        customerFormError.hidden = true;
+        customerFormError.textContent = "";
         const cartTotalElement = document.getElementById("cart-total");
         if (cartTotalElement) {
             transferAmount.textContent = cartTotalElement.textContent;
             giftCardAmount.textContent = cartTotalElement.textContent;
         }
-        returnToPaymentOptions();
+        returnToCustomerInformation();
     });
 
     closeCheckout.addEventListener("click", closePaymentPopup);
@@ -1425,6 +1456,48 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
     });
 
     paymentBack.addEventListener("click", returnToPaymentOptions);
+
+    confirmCustomerDetails.addEventListener("click", function() {
+        const customerName = customerNameInput.value.trim();
+        const customerEmail = customerEmailInput.value.trim();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!customerName) {
+            customerFormError.textContent = "Please enter your full name.";
+            customerFormError.hidden = false;
+            customerNameInput.focus();
+            return;
+        }
+
+        if (!customerEmail) {
+            customerFormError.textContent = "Please enter your email address.";
+            customerFormError.hidden = false;
+            customerEmailInput.focus();
+            return;
+        }
+
+        if (!emailPattern.test(customerEmail)) {
+            customerFormError.textContent = "Please enter a valid email address.";
+            customerFormError.hidden = false;
+            customerEmailInput.focus();
+            return;
+        }
+
+        customerFormError.hidden = true;
+        customerFormError.textContent = "";
+        customerInfoStep.hidden = true;
+        paymentMethodStep.hidden = false;
+        returnToPaymentOptions();
+    });
+
+    customerNameInput.addEventListener("input", function() {
+        customerFormError.hidden = true;
+        customerFormError.textContent = "";
+    });
+    customerEmailInput.addEventListener("input", function() {
+        customerFormError.hidden = true;
+        customerFormError.textContent = "";
+    });
 
     bankOption.addEventListener("click", function() {
         showPaymentDetail(bankSection, bankOption, giftOption);
@@ -1858,6 +1931,23 @@ function createCustomerOrder(paymentMethod) {
         return null;
     }
 
+    // Get customer information
+    const customerName = document.getElementById("customer-name").value.trim();
+    const customerEmail = document.getElementById("customer-email").value.trim();
+
+    if (!customerName || !customerEmail) {
+        alert("Please enter your full name and email address.");
+        return null;
+    }
+
+    // Check email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(customerEmail)) {
+        alert("Please enter a valid email address.");
+        return null;
+    }
+
     let orders = [];
 
     try {
@@ -1888,6 +1978,7 @@ function createCustomerOrder(paymentMethod) {
 
     let nextOrderTimestamp = Date.now();
     let orderID = "GDS-" + nextOrderTimestamp;
+
     while (orders.some(function(existingOrder) {
         return existingOrder.orderID === orderID;
     })) {
@@ -1901,7 +1992,11 @@ function createCustomerOrder(paymentMethod) {
 
         date: new Date().toLocaleString(),
 
-        customer: "Guest",
+        customer: customerName,
+
+        customerName: customerName,
+
+        customerEmail: customerEmail,
 
         items: orderItems,
 
@@ -1909,7 +2004,9 @@ function createCustomerOrder(paymentMethod) {
 
         paymentMethod: paymentMethod,
 
-        status: "Paid"
+        paymentStatus: "Paid",
+
+        status: "Pending"
 
     };
 
@@ -1932,4 +2029,3 @@ function createCustomerOrder(paymentMethod) {
         return null;
     }
 }
-

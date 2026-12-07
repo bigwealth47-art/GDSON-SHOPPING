@@ -120,6 +120,14 @@ function renderAdminOrders() {
         heading.textContent = "Order " + (order.orderID || "Unknown");
         orderCard.appendChild(heading);
 
+        const customer = document.createElement("p");
+        customer.textContent = "Customer: " + (order.customerName || order.customer || "Guest");
+        orderCard.appendChild(customer);
+
+        const customerEmail = document.createElement("p");
+        customerEmail.textContent = "Email: " + (order.customerEmail || "Not provided");
+        orderCard.appendChild(customerEmail);
+
         const metadata = document.createElement("p");
         metadata.textContent = (order.date || "Date unavailable") +
             " · " + (order.paymentMethod || "Payment method unavailable") +

@@ -1182,23 +1182,73 @@
             &times;
         </button>
 
-        <h2>Choose preferred payment method</h2>
-        <p>Select one of the payment options below.</p>
+        <!-- CUSTOMER DETAILS -->
+<div class="customer-checkout-details">
 
-        <!-- PAYMENT OPTIONS -->
-        <div class="payment-options" id="payment-options">
+    <!-- STEP 1: CUSTOMER INFORMATION -->
+<div id="customer-info-step">
 
-            <button type="button" id="bank-transfer-option"
-                class="payment-option">
-                🏦 Bank Transfer
-            </button>
+    <h2>Customer Information</h2>
 
-            <button type="button" id="gift-card-option"
-                class="payment-option">
-                🎁 Gift Card
-            </button>
+    <p class="tracking-instruction">
+        Fill out this form to receive your order confirmation
+        and tracking information.
+    </p>
 
-        </div>
+    <div class="customer-checkout-details">
+
+        <label for="customer-name">Full Name</label>
+        <input
+            type="text"
+            id="customer-name"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+        >
+
+        <label for="customer-email">Email Address</label>
+        <input
+            type="email"
+            id="customer-email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            required
+        >
+
+        <p id="customer-form-error" class="customer-form-error" role="alert" aria-live="polite" hidden></p>
+
+    </div>
+
+    <button type="button" id="confirm-customer-details"
+        class="payment-submit">
+        Confirm & Continue
+    </button>
+
+</div>
+
+
+<!-- STEP 2: PAYMENT METHOD -->
+<div id="payment-method-step" hidden>
+
+    <h2>Choose Preferred Payment Method</h2>
+
+    <p>Select one of the payment options below.</p>
+
+    <div class="payment-options" id="payment-options">
+
+        <button type="button" id="bank-transfer-option"
+            class="payment-option">
+            🏦 Bank Transfer
+        </button>
+
+        <button type="button" id="gift-card-option"
+            class="payment-option">
+            🎁 Gift Card
+        </button>
+
+    </div>
+
+</div>
 
         <!-- BANK TRANSFER DETAILS -->
         <div id="bank-transfer-section" class="payment-details">

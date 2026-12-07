@@ -3505,3 +3505,218 @@ html[data-theme="light"] .close-checkout {
     background: #f7f7f7;
     border-radius: 8px;
 }
+/* CUSTOMER CHECKOUT FORM */
+
+.customer-checkout-details {
+    background: transparent;
+    padding: 0;
+    margin: 22px 0 26px;
+    border: none;
+    text-align: left;
+}
+
+.customer-checkout-details h3 {
+    color: var(--ink, #17231f);
+    margin-bottom: 14px;
+    font-size: 17px;
+}
+
+.customer-checkout-details label {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--ink, #17231f);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.customer-checkout-details input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+
+    border: 1px solid var(--border-color, #b8c8bf);
+    border-radius: 9px;
+
+    background: var(--card-bg, #ffffff);
+    color: var(--ink, #17231f);
+
+    font-size: 15px;
+    outline: none;
+}
+
+.customer-checkout-details input::placeholder {
+    color: var(--muted, #68766f);
+    opacity: 1;
+}
+
+.customer-checkout-details input:focus {
+    border-color: #287a61;
+    box-shadow: 0 0 0 2px rgba(40, 122, 97, 0.15);
+}
+
+.customer-form-error {
+    margin: 8px 0 16px;
+    padding: 10px 12px;
+    border: 1px solid #c94444;
+    border-radius: 8px;
+    background: #fff0f0;
+    color: #a11b1b;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.customer-form-error[hidden] {
+    display: none;
+}
+
+.payment-options {
+    margin-top: 18px;
+}
+
+/* Checkout layout across phones, tablets, and desktops */
+.checkout-overlay {
+    box-sizing: border-box;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.checkout-container {
+    box-sizing: border-box;
+    width: min(100%, 560px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.checkout-container input,
+.checkout-container button {
+    max-width: 100%;
+    touch-action: manipulation;
+}
+
+.customer-checkout-details input,
+.gift-card-input input {
+    min-width: 0;
+    min-height: 48px;
+    font-size: 16px;
+}
+
+.payment-submit,
+.payment-option,
+.payment-back,
+.close-checkout {
+    min-height: 44px;
+}
+
+.payment-details,
+.bank-details,
+.checkout-container p,
+.checkout-container label {
+    overflow-wrap: anywhere;
+}
+
+.payment-notification {
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.payment-success-card {
+    width: min(100%, 460px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+}
+
+@media (max-width: 640px) {
+    .checkout-overlay {
+        align-items: center;
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+
+    .checkout-container {
+        width: 100%;
+        max-width: 520px;
+        padding: 26px 18px 20px;
+        border-radius: 14px;
+    }
+
+    .checkout-container h2 {
+        padding-right: 28px;
+        font-size: clamp(19px, 5vw, 23px);
+        line-height: 1.25;
+    }
+
+    .payment-options,
+    .gift-card-input {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .payment-options {
+        width: 100%;
+    }
+
+    .payment-option,
+    .gift-card-input .payment-submit {
+        width: 100%;
+    }
+
+    .gift-card-code-field {
+        width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+    }
+
+    .bank-details {
+        padding: 14px;
+    }
+
+    .payment-success-actions {
+        flex-direction: column;
+    }
+
+    .success-action-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 360px) {
+    .checkout-overlay,
+    .payment-notification {
+        padding: 8px;
+    }
+
+    .checkout-container {
+        padding: 22px 14px 16px;
+    }
+
+    .payment-success-card {
+        padding: 24px 16px 18px;
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .checkout-overlay,
+    .payment-notification {
+        align-items: flex-start;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    .checkout-container,
+    .payment-success-card {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+}
