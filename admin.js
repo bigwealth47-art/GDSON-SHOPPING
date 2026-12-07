@@ -94,17 +94,22 @@ function renderAdminProducts(products) {
 function renderAdminOrders() {
     const orderList = document.getElementById("admin-order-list");
     const totalOrders = document.getElementById("total-orders");
+
     if (!orderList) return;
 
     let orders = [];
+
     try {
-        const savedOrders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
-        orders = Array.isArray(savedOrders) ? savedOrders : [];
+        orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
+        if (!Array.isArray(orders)) orders = [];
     } catch (error) {
         orders = [];
     }
 
-    if (totalOrders) totalOrders.textContent = orders.length;
+    if (totalOrders) {
+        totalOrders.textContent = orders.length;
+    }
+
     orderList.replaceChildren();
 
     if (orders.length === 0) {
@@ -121,36 +126,122 @@ function renderAdminOrders() {
         orderCard.appendChild(heading);
 
         const customer = document.createElement("p");
-        customer.textContent = "Customer: " + (order.customerName || order.customer || "Guest");
+        customer.textContent = "Customer: " +
+            (order.customerName || order.customer || "Information unavailable");
         orderCard.appendChild(customer);
 
-        const customerEmail = document.createElement("p");
-        customerEmail.textContent = "Email: " + (order.customerEmail || "Not provided");
-        orderCard.appendChild(customerEmail);
+        const email = document.createElement("p");
+        email.textContent = "Email: " +
+            (order.customerEmail || "Information unavailable");
+        orderCard.appendChild(email);
 
         const metadata = document.createElement("p");
         metadata.textContent = (order.date || "Date unavailable") +
-            " · " + (order.paymentMethod || "Payment method unavailable") +
-            " · " + (order.status || "Status unavailable");
+            " · " + (order.paymentMethod || "Payment method unavailable");
         orderCard.appendChild(metadata);
 
         const items = document.createElement("ul");
+
         (Array.isArray(order.items) ? order.items : []).forEach(function(item) {
             const row = document.createElement("li");
-            row.textContent = (item.quantity || 0) + " × " + (item.name || "Product") +
+
+            row.textContent = (item.quantity || 0) + " × " +
+                (item.name || "Product") +
                 " — ₦" + Number(item.subtotal || 0).toLocaleString();
+
             items.appendChild(row);
         });
+
         orderCard.appendChild(items);
 
         const total = document.createElement("p");
-        total.textContent = "Total: ₦" + Number(order.total || 0).toLocaleString();
+        total.textContent = "Total: ₦" +
+            Number(order.total || 0).toLocaleString();
         orderCard.appendChild(total);
+
+        // ORDER DELIVERY STATUS
+        const statusLabel = document.createElement("label");
+        statusLabel.textContent = "Delivery Status: ";
+
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "order-status-select";
+
+        const pendingOption = document.createElement("option");
+        pendingOption.value = "Pending";
+        pendingOption.textContent = "Pending";
+
+        const deliveredOption = document.createElement("option");
+        deliveredOption.value = "Delivered";
+        deliveredOption.textContent = "Delivered";
+
+        statusSelect.append(pendingOption, deliveredOption);
+
+        statusSelect.value =
+            order.status === "Delivered" ? "Delivered" : "Pending";
+
+        statusSelect.addEventListener("change", function() {
+            let savedOrders = JSON.parse(
+                localStorage.getItem("gdsonOrders")
+            ) || [];
+
+            const updatedOrders = savedOrders.map(function(savedOrder) {
+                if (savedOrder.orderID === order.orderID) {
+                    savedOrder.status = statusSelect.value;
+                }
+
+                return savedOrder;
+            });
+
+            localStorage.setItem(
+                "gdsonOrders",
+                JSON.stringify(updatedOrders)
+            );
+
+            renderAdminOrders();
+        });
+
+        statusLabel.appendChild(statusSelect);
+        orderCard.appendChild(statusLabel);
 
         orderList.appendChild(orderCard);
     });
 }
+function updateCustomerAndSalesStats() {
+    let orders = [];
 
+    try {
+        orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
+        if (!Array.isArray(orders)) orders = [];
+    } catch (error) {
+        orders = [];
+    }
+
+    // COUNT UNIQUE CUSTOMERS
+    const customerEmails = new Set();
+
+    orders.forEach(function(order) {
+        if (order.customerEmail) {
+            customerEmails.add(order.customerEmail.trim().toLowerCase());
+        }
+    });
+
+    const totalCustomers = document.getElementById("total-customers");
+
+    if (totalCustomers) {
+        totalCustomers.textContent = customerEmails.size;
+    }
+
+    // CALCULATE TOTAL SALES
+    const totalSales = document.getElementById("total-sales");
+
+    const sales = orders.reduce(function(sum, order) {
+        return sum + (Number(order.total) || 0);
+    }, 0);
+
+    if (totalSales) {
+        totalSales.textContent = "₦" + sales.toLocaleString();
+    }
+}
 
 // ==================================
 // COMPRESS SELECTED IMAGES
@@ -215,6 +306,100 @@ function compressProductImage(file) {
 
 document.addEventListener("DOMContentLoaded", function() {
 
+    const adminThemeToggle = document.getElementById("admin-theme-toggle");
+
+    function updateAdminThemeButton() {
+        if (!adminThemeToggle) return;
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const action = isDark ? "light" : "dark";
+        adminThemeToggle.textContent = "Use " + action.charAt(0).toUpperCase() + action.slice(1) + " Mode";
+        adminThemeToggle.setAttribute("aria-label", "Switch to " + action + " mode");
+        adminThemeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+
+    if (adminThemeToggle) {
+        updateAdminThemeButton();
+        adminThemeToggle.addEventListener("click", function() {
+            const nextTheme = document.documentElement.dataset.theme === "dark"
+                ? "light"
+                : "dark";
+            document.documentElement.dataset.theme = nextTheme;
+            try {
+                localStorage.setItem("gdson-theme", nextTheme);
+            } catch (error) {
+                // Keep the theme for this page if local storage is unavailable.
+            }
+            updateAdminThemeButton();
+        });
+    }
+
+    const orderList = document.getElementById("admin-order-list");
+    const orderViewToggle = document.getElementById("order-view-toggle");
+    const orderViewStorageKey = "gdson-admin-order-view";
+
+    function setOrderView(view, shouldSave) {
+        if (!orderList) return;
+        const selectedView = view === "list" ? "list" : "grid";
+        const isGrid = selectedView === "grid";
+
+        orderList.classList.toggle("orders-grid", isGrid);
+        orderList.classList.toggle("orders-list", !isGrid);
+
+        if (orderViewToggle) {
+            orderViewToggle.textContent = isGrid ? "List View" : "Grid View";
+            orderViewToggle.setAttribute(
+                "aria-label",
+                "Switch orders to " + (isGrid ? "list" : "grid") + " view"
+            );
+            orderViewToggle.setAttribute("aria-pressed", String(!isGrid));
+        }
+
+        if (shouldSave) {
+            try {
+                localStorage.setItem(orderViewStorageKey, selectedView);
+            } catch (error) {
+                // Keep the selected layout for this page if storage is unavailable.
+            }
+        }
+    }
+
+    let savedOrderView = "grid";
+    try {
+        savedOrderView = localStorage.getItem(orderViewStorageKey) || "grid";
+    } catch (error) {
+        savedOrderView = "grid";
+    }
+    setOrderView(savedOrderView, false);
+
+    if (orderViewToggle && orderList) {
+        orderViewToggle.addEventListener("click", function() {
+            const nextView = orderList.classList.contains("orders-grid")
+                ? "list"
+                : "grid";
+            setOrderView(nextView, true);
+        });
+    }
+
+    const backToTopButton = document.getElementById("back-to-top");
+
+    function updateBackToTopVisibility() {
+        if (backToTopButton) {
+            backToTopButton.hidden = window.scrollY < 300;
+        }
+    }
+
+    if (backToTopButton) {
+        window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+        updateBackToTopVisibility();
+        backToTopButton.addEventListener("click", function() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    window.addEventListener("storage", function(event) {
+        if (event.key === "gdsonOrders") renderAdminOrders();
+    });
+
     adminProducts = JSON.parse(localStorage.getItem("gdsonProducts")) || [];
 
     const totalProducts = document.getElementById("total-products");
@@ -225,6 +410,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     renderAdminProducts(adminProducts);
     renderAdminOrders();
+    updateCustomerAndSalesStats();
 
 
     // ==================================

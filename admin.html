@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GDSON-SHOPPING | Admin Dashboard</title>
 
+    <script>
+        try {
+            const savedAdminTheme = localStorage.getItem("gdson-theme");
+            document.documentElement.dataset.theme =
+                savedAdminTheme === "light" ? "light" : "dark";
+        } catch (_) {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
     <link rel="stylesheet" href="admin.css">
 </head>
 
@@ -38,6 +47,10 @@
                     <h1>Admin Dashboard</h1>
                     <p>Manage your GDSON-SHOPPING store.</p>
                 </div>
+                <button type="button" id="admin-theme-toggle" class="admin-theme-toggle"
+                        aria-label="Switch to light mode" aria-pressed="false">
+                    Use Light Mode
+                </button>
             </header>
 
 
@@ -211,9 +224,15 @@
             <!-- ORDER MANAGEMENT -->
             <section id="orders" class="admin-section">
 
-                <h2>Order Management</h2>
+                <div class="admin-section-heading">
+                    <h2>Order Management</h2>
+                    <button type="button" id="order-view-toggle" class="order-view-toggle"
+                            aria-label="Switch orders to list view">
+                        List View
+                    </button>
+                </div>
 
-                <div id="admin-order-list">
+                <div id="admin-order-list" class="orders-grid">
                     No orders available yet.
                 </div>
 
@@ -234,6 +253,10 @@
         </main>
 
     </div>
+
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden>
+        ↑ <span>Top</span>
+    </button>
 
 
     <!-- CHART.JS -->
