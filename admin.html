@@ -120,9 +120,22 @@
                     Connecting product catalogue...
                 </p>
 
-                <button type="button" id="add-product-btn">
-                    Add Product
-                </button>
+                <div class="admin-product-toolbar">
+                    <div class="admin-product-category-filter">
+                        <label for="admin-product-category-filter">Show products in</label>
+                        <select id="admin-product-category-filter">
+                            <option value="all">All categories</option>
+                            <option value="wristwatches">Wrist Watches</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="appliances">Appliances</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="fashion">Fashion</option>
+                        </select>
+                    </div>
+                    <button type="button" id="add-product-btn">
+                        Add Product
+                    </button>
+                </div>
 
 
                 <!-- ADD PRODUCT FORM -->

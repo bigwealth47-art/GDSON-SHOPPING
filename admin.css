@@ -146,6 +146,36 @@ body {
     box-shadow: 0 3px 12px rgba(0,0,0,0.04);
 }
 
+.admin-product-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 18px;
+}
+
+.admin-product-category-filter {
+    display: grid;
+    gap: 6px;
+    min-width: min(100%, 230px);
+}
+
+.admin-product-category-filter label {
+    font-weight: 700;
+}
+
+.admin-product-category-filter select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #cbd8d0;
+    border-radius: 7px;
+    background: #fff;
+    color: #243b31;
+    font: inherit;
+}
+
 #add-product-btn {
     background: #287a61;
     color: white;
@@ -153,7 +183,7 @@ body {
     border: none;
     border-radius: 7px;
     cursor: pointer;
-    margin-bottom: 20px;
+    margin-bottom: 0;
 }
 
 #add-product-btn:hover {
@@ -555,6 +585,15 @@ body {
 /* Phones */
 
 @media (max-width: 600px) {
+    .admin-product-toolbar {
+        align-items: stretch;
+    }
+
+    .admin-product-category-filter,
+    #add-product-btn {
+        width: 100%;
+    }
+
     #admin-product-list {
         grid-template-columns: minmax(0, 1fr);
         gap: 12px;

@@ -3,6 +3,53 @@
 // ==================================
 
 let adminProducts = [];
+let adminProductCategoryFilter = "all";
+
+async function loadStorefrontCatalogue() {
+    const storefrontUrl = new URL("shopping.html", window.location.href);
+    const isLocalServer = window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+    const assetBaseUrl = isLocalServer
+        ? new URL("https://bigwealth47-art.github.io/GDSON-SHOPPING/shopping.html")
+        : storefrontUrl;
+    const response = await fetch(storefrontUrl.href, { cache: "no-store" });
+    if (!response.ok) {
+        throw new Error("Could not load shopping.html to sync the existing product catalogue.");
+    }
+
+    const storefrontDocument = new DOMParser().parseFromString(await response.text(), "text/html");
+    return Array.from(storefrontDocument.querySelectorAll(".product-card:not(.admin-added-product)"))
+        .map(function(card) {
+            const section = card.closest(".featured-products");
+            const category = section ? section.id : "uncategorized";
+            const title = card.querySelector(".product-info h3");
+            const name = String(card.dataset.originalName || card.dataset.name ||
+                (title ? title.textContent : "")).trim();
+            const catalogId = card.dataset.catalogId ||
+                (category + "::" + name.toLowerCase());
+            const priceNode = card.querySelector(".product-price");
+            const rawPrice = card.dataset.price || (priceNode ? priceNode.textContent : "");
+            const images = [1, 2, 3, 4].map(function(index) {
+                const source = card.getAttribute("data-image" + index);
+                return source ? new URL(source, assetBaseUrl).href : "";
+            }).filter(Boolean);
+
+            return {
+                catalogId: catalogId,
+                name: name,
+                price: Number(String(rawPrice).replace(/[^\d.]/g, "")) || 0,
+                image: images[0] || "",
+                images: images,
+                rating: Number(card.dataset.rating || 0),
+                category: category,
+                description: card.dataset.description || "",
+                source: "catalogBase"
+            };
+        })
+        .filter(function(product) {
+            return product.name && product.price > 0 && product.images.length > 0;
+        });
+}
 
 async function compressProductImage(file) {
     let bitmap;
@@ -91,7 +138,23 @@ function renderAdminProducts(products) {
         return;
     }
 
-    products.forEach(function(product, productIndex) {
+    const visibleProducts = products.map(function(product, productIndex) {
+        return { product: product, productIndex: productIndex };
+    }).filter(function(entry) {
+        return adminProductCategoryFilter === "all" ||
+            String(entry.product.category || "").toLowerCase() === adminProductCategoryFilter;
+    });
+
+    if (!visibleProducts.length) {
+        productList.textContent = adminProductCategoryFilter === "all"
+            ? "No products found."
+            : "No products found in this category.";
+        return;
+    }
+
+    visibleProducts.forEach(function(entry) {
+        const product = entry.product;
+        const productIndex = entry.productIndex;
         const productItem = document.createElement("div");
         productItem.classList.add("admin-product-item");
         const productImages = document.createElement("div");
@@ -760,6 +823,15 @@ if (forgotPasswordButton) {
     }
 
     const totalProducts = document.getElementById("total-products");
+    const categoryFilter = document.getElementById("admin-product-category-filter");
+
+    if (categoryFilter) {
+        adminProductCategoryFilter = categoryFilter.value || "all";
+        categoryFilter.addEventListener("change", function() {
+            adminProductCategoryFilter = categoryFilter.value || "all";
+            renderAdminProducts(adminProducts);
+        });
+    }
 
     if (totalProducts) {
         totalProducts.textContent = adminProducts.length;
@@ -769,7 +841,26 @@ if (forgotPasswordButton) {
 
     const productCloudStatus = document.getElementById("product-cloud-status");
     if (window.gdsonProductCloudReady) {
-        window.gdsonProductCloudReady.then(function(productCloud) {
+        window.gdsonProductCloudReady.then(async function(productCloud) {
+            let storefrontProductCount = 0;
+            let storefrontSyncFailed = false;
+            try {
+                if (productCloudStatus) {
+                    productCloudStatus.textContent = "Syncing the existing storefront catalogue with Firebase...";
+                    productCloudStatus.classList.remove("is-error");
+                }
+                const storefrontProducts = await loadStorefrontCatalogue();
+                const syncResult = await productCloud.syncCatalogueBase(storefrontProducts);
+                storefrontProductCount = syncResult.total;
+            } catch (error) {
+                storefrontSyncFailed = true;
+                console.error("The existing storefront catalogue could not be synced:", error);
+                if (productCloudStatus) {
+                    productCloudStatus.textContent = "Could not load all existing products from shopping.html. Check the connection and try again.";
+                    productCloudStatus.classList.add("is-error");
+                }
+            }
+
             productCloud.subscribe(function(products) {
                 let localProducts = [];
                 try {
@@ -797,10 +888,18 @@ if (forgotPasswordButton) {
                     }
                 }
 
-                const staticProducts = localProducts.filter(function(product) {
-                    return product.source !== "admin";
-                }).map(function(product) {
-                    return Object.assign({}, product, overrideMap[product.catalogId] || {});
+                const cloudCatalogue = products.filter(function(product) {
+                    return product.source === "catalogBase" && product.catalogId;
+                });
+                const staticProducts = (cloudCatalogue.length
+                    ? cloudCatalogue
+                    : localProducts.filter(function(product) {
+                        return product.source !== "admin";
+                    })
+                ).map(function(product) {
+                    return Object.assign({}, product, overrideMap[product.catalogId] || {}, {
+                        source: "catalogBase"
+                    });
                 }).filter(function(product) {
                     return !product.deleted;
                 });
@@ -825,8 +924,11 @@ if (forgotPasswordButton) {
                     productCloudStatus.textContent = localOnlyProducts.length
                         ? "Cloud sync is active. " + localOnlyProducts.length +
                             " older product(s) exist only in this browser; edit each to sync it."
-                        : "Product catalogue synced with Firebase across devices.";
-                    productCloudStatus.classList.remove("is-error");
+                        : storefrontSyncFailed
+                            ? "Some existing products did not sync. Refresh this dashboard to retry."
+                            : "Product catalogue synced with Firebase across devices (" +
+                                (cloudCatalogue.length || storefrontProductCount) + " existing products).";
+                    productCloudStatus.classList.toggle("is-error", storefrontSyncFailed || Boolean(localOnlyProducts.length));
                 }
             }, function(error) {
                 console.error("Product catalogue sync failed:", error);

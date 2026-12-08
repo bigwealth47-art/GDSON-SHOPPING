@@ -57,6 +57,10 @@
 
         async function seedLegacyCatalogue() {
             const legacy = readLegacyData();
+            const existingSnapshot = await sdk.getDocs(productsRef);
+            const existingIds = new Set(existingSnapshot.docs.map(function(document) {
+                return document.id;
+            }));
             const batch = sdk.writeBatch(db);
             let queued = 0;
             let skipped = 0;
@@ -65,6 +69,7 @@
             legacy.products.forEach(function(product, index) {
                 if (!product || product.source !== "admin") return;
                 const id = product.firestoreId || product.id || makeLegacyId(product, index);
+                if (existingIds.has(id)) return;
                 const data = Object.assign({}, productDocument(product), {
                     id: id,
                     source: "admin"
@@ -82,6 +87,7 @@
                     source: "catalogOverride"
                 });
                 const id = "catalog-" + encodeURIComponent(catalogId);
+                if (existingIds.has(id)) return;
                 if (!fitsFirestoreDocument(data)) {
                     skipped++;
                     return;
@@ -108,7 +114,7 @@
             let firstSnapshot = true;
             let stopped = false;
             const unsubscribe = sdk.onSnapshot(productsRef, async function(snapshot) {
-                if (firstSnapshot && isAdmin && snapshot.empty) {
+                if (firstSnapshot && isAdmin) {
                     firstSnapshot = false;
                     try {
                         const result = await seedLegacyCatalogue();
@@ -124,7 +130,11 @@
                         if (result.skipped && onError) {
                             onError(new Error(result.skipped + " older product(s) have images too large for Firestore. Replace those images to sync them."));
                         }
-                        if (!result.written && !stopped) onProducts([]);
+                        if (!stopped) {
+                            onProducts(snapshot.docs.map(function(item) {
+                                return Object.assign({}, item.data(), { firestoreId: item.id });
+                            }));
+                        }
                     } catch (error) {
                         if (!stopped && onError) onError(error);
                     }
@@ -149,11 +159,13 @@
         async function saveProduct(product) {
             const existingId = product.firestoreId || product.id;
             const data = productDocument(product);
-            const id = existingId || (data.catalogId
+            const id = data.source === "catalogOverride" && data.catalogId
                 ? "catalog-" + encodeURIComponent(data.catalogId)
-                : "admin-" + (window.crypto && crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : Date.now().toString(36) + Math.random().toString(36).slice(2)));
+                : (existingId || (data.catalogId
+                    ? (data.source === "catalogBase" ? "catalog-base-" : "catalog-") + encodeURIComponent(data.catalogId)
+                    : "admin-" + (window.crypto && crypto.randomUUID
+                        ? crypto.randomUUID()
+                        : Date.now().toString(36) + Math.random().toString(36).slice(2))));
             delete data.firestoreId;
             data.id = id;
             if (!fitsFirestoreDocument(data)) {
@@ -162,6 +174,41 @@
             data.updatedAt = sdk.serverTimestamp();
             await sdk.setDoc(sdk.doc(db, "products", id), data);
             return Object.assign({}, data, { firestoreId: id });
+        }
+
+        async function syncCatalogueBase(products) {
+            const snapshot = await sdk.getDocs(productsRef);
+            const currentBase = new Map();
+            snapshot.docs.forEach(function(document) {
+                const data = document.data();
+                if (data.source === "catalogBase") currentBase.set(document.id, data);
+            });
+
+            const fields = ["catalogId", "name", "price", "image", "images", "rating", "category", "description"];
+            const writes = [];
+            products.forEach(function(product) {
+                if (!product || !product.catalogId) return;
+                const id = "catalog-base-" + encodeURIComponent(product.catalogId);
+                const data = Object.assign({}, productDocument(product), {
+                    id: id,
+                    source: "catalogBase"
+                });
+                const current = currentBase.get(id);
+                const changed = !current || fields.some(function(field) {
+                    return JSON.stringify(current[field]) !== JSON.stringify(data[field]);
+                });
+                if (changed) writes.push({ id: id, data: data });
+            });
+
+            for (let i = 0; i < writes.length; i += 450) {
+                const batch = sdk.writeBatch(db);
+                writes.slice(i, i + 450).forEach(function(item) {
+                    batch.set(sdk.doc(db, "products", item.id), item.data);
+                });
+                await batch.commit();
+            }
+
+            return { total: products.length, updated: writes.length };
         }
 
         async function deleteProduct(product) {
@@ -175,6 +222,7 @@
         return {
             subscribe: subscribe,
             saveProduct: saveProduct,
+            syncCatalogueBase: syncCatalogueBase,
             deleteProduct: deleteProduct,
             fitsFirestoreDocument: fitsFirestoreDocument
         };
