@@ -575,12 +575,14 @@ if (forgotPasswordButton) {
                                 "auth/wrong-password": "The password is incorrect. Use Forgot Password? and follow the newest reset email link.",
                                 "auth/invalid-email": "Enter a valid email address.",
                                 "auth/user-disabled": "This Firebase user is disabled. Re-enable it under Firebase Console > Authentication > Users.",
+                                "auth/unauthorized-domain": "This site is not authorized for Firebase Authentication. Add bigwealth47-art.github.io under Firebase Console > Authentication > Settings > Authorized domains.",
+                                "auth/api-key-not-valid": "Firebase rejected this site's API key. Check the Firebase configuration and Google Cloud API key restrictions.",
                                 "auth/too-many-requests": "Firebase temporarily limited sign-in attempts. Wait a while, then try again.",
                                 "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again.",
                                 "admin/not-authorized": "Firebase accepted the email and password, but this account is not authorized as the site admin. The account UID must match GDSON_ADMIN_UID in firebase-config.js."
                             };
                             adminAuthMessage.textContent = signInMessages[error.code]
-                                || "Unable to sign in. Check your internet connection and Firebase project settings, then try again.";
+                                || "Firebase sign-in failed (" + (error.code || "unknown error") + "). Check the browser console for details, then try again.";
                         }
                     } finally {
                         submitButton.disabled = false;
