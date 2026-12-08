@@ -509,11 +509,12 @@ if (forgotPasswordButton) {
                 "auth/invalid-email": "That email address is not valid. Check it and try again.",
                 "auth/user-not-found": "No Firebase account was found for that email. Check the exact email used when adding the admin user.",
                 "auth/operation-not-allowed": "Email/password sign-in is disabled for this Firebase project. Enable it under Firebase Console > Authentication > Sign-in method.",
+                "auth/unauthorized-domain": "This website domain is not authorized for Firebase Authentication. Add the current site domain under Firebase Console > Authentication > Settings > Authorized domains.",
                 "auth/too-many-requests": "Firebase temporarily limited password reset requests. Wait a while, then try again.",
                 "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again."
             };
             adminAuthMessage.textContent = resetMessages[error.code]
-                || "Firebase could not send the reset email. Check the browser console for the Firebase error code and try again.";
+                || "Firebase could not send the reset email. Error code: " + (error.code || "unavailable");
 
         } finally {
             forgotPasswordButton.disabled = false;
