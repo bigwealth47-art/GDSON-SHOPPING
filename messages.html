@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Messages | GDSON-SHOPPING</title>
+
+    <link rel="stylesheet" href="project.css">
+</head>
+
+<body>
+
+    <div class="messages-page">
+
+        <!-- ADMIN SIDEBAR -->
+        <aside class="messages-sidebar">
+
+            <h2>GDSON-SHOPPING</h2>
+            <p>Admin Panel</p>
+
+           <nav>
+    <a href="admin.html">Dashboard</a>
+    <a href="admin.html">Products</a>
+    <a href="admin.html">Orders</a>
+    <a href="admin.html">Customers</a>
+    <a href="messages.html" class="active">Messages 💬</a>
+    <a href="#" onclick="return false;">Settings</a>
+</nav>
+
+        </aside>
+
+
+        <!-- CUSTOMER MESSAGES PAGE -->
+        <main class="messages-main">
+
+            <div class="messages-header">
+                <h1>Customer Messages</h1>
+                <p>View and manage messages received from your customers.</p>
+            </div>
+
+
+            <!-- CONVERSATIONS -->
+            <section class="messages-content">
+
+                <div class="conversations-heading">
+                    <h2>Conversations</h2>
+                    <span id="conversation-count">0 messages</span>
+                </div>
+
+                <input
+                    type="search"
+                    id="conversation-search"
+                    placeholder="Search customer messages..."
+                >
+
+                <div id="conversation-items">
+
+                    <!-- Customer conversations will appear here -->
+
+                    <div class="no-conversations">
+                        <span>💬</span>
+                        <h3>No conversations yet</h3>
+                        <p>Messages from your customers will appear here.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="messages.js"></script>
+
+</body>
+</html>

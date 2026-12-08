@@ -4,6 +4,80 @@
 
 let adminProducts = [];
 
+async function compressProductImage(file) {
+    let bitmap;
+    if (typeof createImageBitmap === "function") {
+        bitmap = await createImageBitmap(file);
+    } else {
+        bitmap = await new Promise(function(resolve, reject) {
+            const image = new Image();
+            const objectUrl = URL.createObjectURL(file);
+            image.onload = function() {
+                URL.revokeObjectURL(objectUrl);
+                resolve(image);
+            };
+            image.onerror = function() {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error("Could not load selected image."));
+            };
+            image.src = objectUrl;
+        });
+    }
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) {
+        if (typeof bitmap.close === "function") bitmap.close();
+        throw new Error("Image canvas is unavailable.");
+    }
+
+    let compressedBlob = null;
+    const maxImageBytes = 90 * 1024;
+    const dimensionLimits = [1100, 900, 720, 560, 440];
+    const qualities = [0.72, 0.62, 0.52, 0.42, 0.34];
+    for (const maxDimension of dimensionLimits) {
+        const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+        for (const quality of qualities) {
+            const candidate = await new Promise(function(resolve, reject) {
+                canvas.toBlob(function(blob) {
+                    if (blob) resolve(blob);
+                    else reject(new Error("Could not compress image."));
+                }, "image/webp", quality);
+            });
+            if (candidate.size <= maxImageBytes) {
+                compressedBlob = candidate;
+                break;
+            }
+        }
+        if (compressedBlob) break;
+    }
+    if (typeof bitmap.close === "function") bitmap.close();
+    if (!compressedBlob) {
+        throw new Error("This image cannot be reduced enough for the free Firestore plan. Choose a smaller image.");
+    }
+
+    return await new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function() { resolve(reader.result); };
+        reader.onerror = function() { reject(new Error("Could not read compressed image.")); };
+        reader.readAsDataURL(compressedBlob);
+    });
+}
+
+async function compressProductImageSource(source) {
+    if (typeof source !== "string" || !source.startsWith("data:")) return source;
+    const response = await fetch(source);
+    const blob = await response.blob();
+    const file = new File([blob], "existing-product-image", {
+        type: blob.type || "image/webp"
+    });
+    return compressProductImage(file);
+}
+
 // DISPLAY PRODUCTS
 function renderAdminProducts(products) {
     const productList = document.getElementById("admin-product-list");
@@ -65,29 +139,130 @@ function renderAdminProducts(products) {
             productItem.appendChild(productDescription);
         }
 
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit Product";
+        editButton.classList.add("edit-product-btn");
+        editButton.setAttribute("aria-label", "Edit " + product.name);
+        editButton.addEventListener("click", function() {
+            openProductEditor(productIndex);
+        });
+        const productActions = document.createElement("div");
+        productActions.classList.add("admin-product-actions");
+        productActions.appendChild(editButton);
+
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = "Delete Product";
         deleteButton.classList.add("delete-product-btn");
         deleteButton.setAttribute("aria-label", "Delete " + product.name);
-        deleteButton.addEventListener("click", function() {
+        deleteButton.addEventListener("click", async function() {
             if (!window.confirm("Are you sure you want to delete " + product.name + "?")) {
                 return;
             }
 
-            adminProducts.splice(productIndex, 1);
-            localStorage.setItem("gdsonProducts", JSON.stringify(adminProducts));
+            deleteButton.disabled = true;
+            try {
+                const productCloud = await window.gdsonProductCloudReady;
+                let localOnlyDelete = false;
+                if (product.source === "admin") {
+                    await productCloud.saveProduct(Object.assign({}, product, {
+                        source: "admin",
+                        deleted: true,
+                        image: "",
+                        images: []
+                    }));
+                } else if (product.catalogId) {
+                    await productCloud.saveProduct(Object.assign({}, product, {
+                        source: "catalogOverride",
+                        deleted: true
+                    }));
+                    let overrides = {};
+                    try {
+                        overrides = JSON.parse(localStorage.getItem("gdsonProductOverrides") || "{}");
+                    } catch (error) {
+                        overrides = {};
+                    }
+                    overrides[product.catalogId] = Object.assign({}, product, { deleted: true });
+                    localStorage.setItem("gdsonProductOverrides", JSON.stringify(overrides));
+                } else {
+                    localOnlyDelete = true;
+                }
 
-            const totalProducts = document.getElementById("total-products");
-            if (totalProducts) totalProducts.textContent = adminProducts.length;
+                const deleteIndex = adminProducts.findIndex(function(item) {
+                    if (product.firestoreId) return item.firestoreId === product.firestoreId;
+                    if (product.catalogId) return item.catalogId === product.catalogId;
+                    return item.name === product.name && item.category === product.category &&
+                        Number(item.price) === Number(product.price);
+                });
+                if (deleteIndex >= 0) adminProducts.splice(deleteIndex, 1);
+                if (localOnlyDelete) {
+                    localStorage.setItem("gdsonProducts", JSON.stringify(adminProducts));
+                }
+                const totalProducts = document.getElementById("total-products");
+                if (totalProducts) totalProducts.textContent = adminProducts.length;
 
-            renderAdminProducts(adminProducts);
+                renderAdminProducts(adminProducts);
+            } catch (error) {
+                console.error("Product deletion error:", error);
+                alert("The product could not be deleted from the shared catalogue. Check the connection and try again.");
+                deleteButton.disabled = false;
+            }
         });
 
-        productItem.appendChild(deleteButton);
+        productActions.appendChild(deleteButton);
+        productItem.appendChild(productActions);
 
         productList.appendChild(productItem);
     });
+}
+
+function openProductEditor(productIndex) {
+    const product = adminProducts[productIndex];
+    const dialog = document.getElementById("edit-product-dialog");
+    const form = document.getElementById("edit-product-form");
+    if (!product || !dialog || !form) return;
+
+    document.getElementById("edit-product-name").value = product.name || "";
+    document.getElementById("edit-product-price").value = Number(product.price) || "";
+    document.getElementById("edit-product-category").value = product.category || "";
+    document.getElementById("edit-product-description").value = product.description || "";
+
+    const images = Array.isArray(product.images) && product.images.length
+        ? product.images.slice(0, 4)
+        : (product.image ? [product.image] : []);
+    for (let i = 1; i <= 4; i++) {
+        const input = document.getElementById("edit-product-image-" + i);
+        const preview = document.getElementById("edit-product-preview-" + i);
+        const removeButton = document.querySelector('.edit-image-remove[data-image-index="' + i + '"]');
+        input.value = "";
+        input.dataset.removeImage = "false";
+        preview.src = images[i - 1] || "";
+        preview.style.display = images[i - 1] ? "block" : "none";
+        if (removeButton) removeButton.hidden = !images[i - 1];
+        input.onchange = function() {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            input.dataset.removeImage = "false";
+            const previewUrl = URL.createObjectURL(file);
+            preview.src = previewUrl;
+            preview.style.display = "block";
+            if (removeButton) removeButton.hidden = false;
+        };
+        if (removeButton) {
+            removeButton.onclick = function() {
+                input.value = "";
+                input.dataset.removeImage = "true";
+                preview.removeAttribute("src");
+                preview.style.display = "none";
+                removeButton.hidden = true;
+            };
+        }
+    }
+
+    form.dataset.productIndex = String(productIndex);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
 }
 
 // DISPLAY CUSTOMER ORDERS
@@ -95,20 +270,62 @@ function renderAdminOrders() {
     const orderList = document.getElementById("admin-order-list");
     const totalOrders = document.getElementById("total-orders");
 
+    const searchInput = document.getElementById("order-search");
+    const statusFilter = document.getElementById("order-status-filter");
+
     if (!orderList) return;
 
-    let orders = [];
+    const orders = getAdminOrders();
 
-    try {
-        orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
-        if (!Array.isArray(orders)) orders = [];
-    } catch (error) {
-        orders = [];
-    }
-
+    // KEEP TOTAL ORDERS COUNTING ALL ORDERS
     if (totalOrders) {
         totalOrders.textContent = orders.length;
     }
+
+    // CONNECT SEARCH AND FILTER CONTROLS
+    if (searchInput) {
+        searchInput.oninput = renderAdminOrders;
+    }
+
+    if (statusFilter) {
+        statusFilter.onchange = renderAdminOrders;
+    }
+
+    // GET SEARCH VALUE
+    const searchText = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+
+    // GET SELECTED STATUS
+    const selectedStatus = statusFilter
+        ? statusFilter.value
+        : "all";
+
+    // FILTER ORDERS
+    const filteredOrders = orders.filter(function(order) {
+        const orderID = String(order.orderID || "").toLowerCase();
+
+        const customerName = String(
+            order.customerName || order.customer || ""
+        ).toLowerCase();
+
+        const customerEmail = String(
+            order.customerEmail || ""
+        ).toLowerCase();
+
+        const matchesSearch =
+            orderID.includes(searchText) ||
+            customerName.includes(searchText) ||
+            customerEmail.includes(searchText);
+
+        const orderStatus = order.status || "Pending";
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            orderStatus === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
 
     orderList.replaceChildren();
 
@@ -117,30 +334,66 @@ function renderAdminOrders() {
         return;
     }
 
-    orders.forEach(function(order) {
+    if (filteredOrders.length === 0) {
+        orderList.textContent = "No matching orders found.";
+        return;
+    }
+
+    // DISPLAY FILTERED ORDERS
+    filteredOrders.forEach(function(order) {
         const orderCard = document.createElement("article");
         orderCard.className = "admin-order-item";
 
         const heading = document.createElement("h3");
+        heading.className = "order-title";
         heading.textContent = "Order " + (order.orderID || "Unknown");
         orderCard.appendChild(heading);
 
         const customer = document.createElement("p");
+        customer.className = "order-customer";
         customer.textContent = "Customer: " +
             (order.customerName || order.customer || "Information unavailable");
         orderCard.appendChild(customer);
 
         const email = document.createElement("p");
+        email.className = "order-email";
         email.textContent = "Email: " +
             (order.customerEmail || "Information unavailable");
         orderCard.appendChild(email);
 
-        const metadata = document.createElement("p");
-        metadata.textContent = (order.date || "Date unavailable") +
-            " · " + (order.paymentMethod || "Payment method unavailable");
-        orderCard.appendChild(metadata);
+        const deliveryAddress = order.deliveryAddress || {};
+        const delivery = document.createElement("p");
+        delivery.className = "order-address";
+        delivery.textContent = "Delivery Address: " +
+            [deliveryAddress.street, deliveryAddress.city, deliveryAddress.state]
+                .filter(Boolean).join(", ");
+        if (deliveryAddress.phone) {
+            delivery.textContent += " · Contact: " + deliveryAddress.phone;
+        }
+        if (!deliveryAddress.street && !deliveryAddress.city && !deliveryAddress.state) {
+            delivery.textContent += "Information unavailable";
+        }
+        orderCard.appendChild(delivery);
+
+        const date = document.createElement("p");
+        date.className = "order-date";
+        date.textContent = "Date & time: " + (order.date || "Date unavailable");
+        orderCard.appendChild(date);
+
+        const paymentMethod = document.createElement("p");
+        paymentMethod.className = "order-payment-method";
+        paymentMethod.textContent = "Payment method: " +
+            (order.paymentMethod || "Payment method unavailable");
+        orderCard.appendChild(paymentMethod);
+
+        const paymentStatus = document.createElement("p");
+        paymentStatus.className = "order-payment-status";
+        paymentStatus.textContent = "Payment status: " +
+            (order.paymentStatus || "Pending verification");
+        orderCard.appendChild(paymentStatus);
 
         const items = document.createElement("ul");
+        items.className = "order-products";
 
         (Array.isArray(order.items) ? order.items : []).forEach(function(item) {
             const row = document.createElement("li");
@@ -155,6 +408,7 @@ function renderAdminOrders() {
         orderCard.appendChild(items);
 
         const total = document.createElement("p");
+        total.className = "order-total";
         total.textContent = "Total: ₦" +
             Number(order.total || 0).toLocaleString();
         orderCard.appendChild(total);
@@ -166,38 +420,30 @@ function renderAdminOrders() {
         const statusSelect = document.createElement("select");
         statusSelect.className = "order-status-select";
 
-        const pendingOption = document.createElement("option");
-        pendingOption.value = "Pending";
-        pendingOption.textContent = "Pending";
+        ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"].forEach(function(status) {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            statusSelect.appendChild(option);
+        });
 
-        const deliveredOption = document.createElement("option");
-        deliveredOption.value = "Delivered";
-        deliveredOption.textContent = "Delivered";
+        statusSelect.value = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"]
+            .includes(order.status) ? order.status : "Pending";
 
-        statusSelect.append(pendingOption, deliveredOption);
-
-        statusSelect.value =
-            order.status === "Delivered" ? "Delivered" : "Pending";
-
-        statusSelect.addEventListener("change", function() {
-            let savedOrders = JSON.parse(
-                localStorage.getItem("gdsonOrders")
-            ) || [];
-
-            const updatedOrders = savedOrders.map(function(savedOrder) {
-                if (savedOrder.orderID === order.orderID) {
-                    savedOrder.status = statusSelect.value;
-                }
-
-                return savedOrder;
-            });
-
-            localStorage.setItem(
-                "gdsonOrders",
-                JSON.stringify(updatedOrders)
-            );
-
-            renderAdminOrders();
+        statusSelect.addEventListener("change", async function() {
+            const previousStatus = order.status || "Pending";
+            const nextStatus = statusSelect.value;
+            statusSelect.disabled = true;
+            try {
+                const orderCloud = await window.gdsonOrderCloudReady;
+                await orderCloud.updateOrderStatus(order, nextStatus);
+            } catch (error) {
+                console.error("Unable to update order status:", error);
+                statusSelect.value = previousStatus;
+                window.alert("The order status could not be saved. Check your connection and try again.");
+            } finally {
+                statusSelect.disabled = false;
+            }
         });
 
         statusLabel.appendChild(statusSelect);
@@ -206,107 +452,109 @@ function renderAdminOrders() {
         orderList.appendChild(orderCard);
     });
 }
-function updateCustomerAndSalesStats() {
-    let orders = [];
-
-    try {
-        orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
-        if (!Array.isArray(orders)) orders = [];
-    } catch (error) {
-        orders = [];
-    }
-
-    // COUNT UNIQUE CUSTOMERS
-    const customerEmails = new Set();
-
-    orders.forEach(function(order) {
-        if (order.customerEmail) {
-            customerEmails.add(order.customerEmail.trim().toLowerCase());
-        }
-    });
-
-    const totalCustomers = document.getElementById("total-customers");
-
-    if (totalCustomers) {
-        totalCustomers.textContent = customerEmails.size;
-    }
-
-    // CALCULATE TOTAL SALES
-    const totalSales = document.getElementById("total-sales");
-
-    const sales = orders.reduce(function(sum, order) {
-        return sum + (Number(order.total) || 0);
-    }, 0);
-
-    if (totalSales) {
-        totalSales.textContent = "₦" + sales.toLocaleString();
-    }
-}
-
-// ==================================
-// COMPRESS SELECTED IMAGES
-// ==================================
-
-function compressProductImage(file) {
-    return new Promise(function(resolve, reject) {
-
-        const reader = new FileReader();
-
-        reader.onload = function(event) {
-            const image = new Image();
-
-            image.onload = function() {
-                const canvas = document.createElement("canvas");
-
-                const maxSize = 900;
-
-                let width = image.width;
-                let height = image.height;
-
-                if (width > height && width > maxSize) {
-                    height = height * (maxSize / width);
-                    width = maxSize;
-                } else if (height > maxSize) {
-                    width = width * (maxSize / height);
-                    height = maxSize;
-                }
-
-                canvas.width = width;
-                canvas.height = height;
-
-                const context = canvas.getContext("2d");
-
-                context.fillStyle = "#ffffff";
-                context.fillRect(0, 0, width, height);
-
-                context.drawImage(image, 0, 0, width, height);
-
-                resolve(canvas.toDataURL("image/jpeg", 0.7));
-            };
-
-            image.onerror = function() {
-                reject(new Error("Unable to load an image."));
-            };
-
-            image.src = event.target.result;
-        };
-
-        reader.onerror = function() {
-            reject(new Error("Unable to read the selected file."));
-        };
-
-        reader.readAsDataURL(file);
-    });
-}
-
 
 // ==================================
 // LOAD ADMIN DASHBOARD
 // ==================================
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", async function() {
+
+    const adminAuthGate = document.getElementById("admin-auth-gate");
+    const adminAuthForm = document.getElementById("admin-auth-form");
+    const adminAuthMessage = document.getElementById("admin-auth-message");
+    let adminFirebaseAuth;
+    let adminFirebaseAuthSdk;
+
+    document.documentElement.classList.add("admin-auth-pending");
+
+    try {
+        const firebaseServices = await window.firebaseReady;
+        adminFirebaseAuth = firebaseServices.auth;
+        adminFirebaseAuthSdk = firebaseServices.authSdk;
+
+        const signedInUser = await new Promise(function(resolve, reject) {
+            const unsubscribe = adminFirebaseAuthSdk.onAuthStateChanged(
+                adminFirebaseAuth,
+                function(user) {
+                    unsubscribe();
+                    resolve(user);
+                },
+                reject
+            );
+        });
+
+        if (!signedInUser || signedInUser.uid !== window.GDSON_ADMIN_UID) {
+            if (signedInUser) {
+                await adminFirebaseAuthSdk.signOut(adminFirebaseAuth);
+            }
+
+            if (adminAuthGate) adminAuthGate.hidden = false;
+
+            if (adminAuthForm) {
+                adminAuthForm.addEventListener("submit", async function(event) {
+                    event.preventDefault();
+                    if (adminAuthMessage) adminAuthMessage.textContent = "";
+
+                    const submitButton = document.getElementById("admin-auth-submit");
+                    submitButton.disabled = true;
+                    submitButton.textContent = "Signing in...";
+
+                    try {
+                        const credential = await adminFirebaseAuthSdk.signInWithEmailAndPassword(
+                            adminFirebaseAuth,
+                            document.getElementById("admin-auth-email").value.trim(),
+                            document.getElementById("admin-auth-password").value
+                        );
+
+                        if (credential.user.uid !== window.GDSON_ADMIN_UID) {
+                            await adminFirebaseAuthSdk.signOut(adminFirebaseAuth);
+                            throw new Error("This account is not approved for admin access.");
+                        }
+
+                        window.location.reload();
+                    } catch (error) {
+                        console.error("Admin sign-in failed:", error);
+                        if (adminAuthMessage) {
+                            adminAuthMessage.textContent = error.code === "auth/invalid-credential"
+                                ? "The email or password is incorrect. Try again."
+                                : "Unable to sign in. Check your details and try again.";
+                        }
+                    } finally {
+                        submitButton.disabled = false;
+                        submitButton.textContent = "Sign in";
+                    }
+                });
+            }
+
+            return;
+        }
+
+        if (adminAuthGate) adminAuthGate.hidden = true;
+        document.documentElement.classList.remove("admin-auth-pending");
+    } catch (error) {
+        console.error("Firebase admin sign-in could not start:", error);
+        if (adminAuthGate) adminAuthGate.hidden = false;
+        if (adminAuthMessage) {
+            adminAuthMessage.textContent = "Firebase could not connect. Check your connection and try again.";
+        }
+        return;
+    }
 
     const adminThemeToggle = document.getElementById("admin-theme-toggle");
+
+    const adminSignOutButton = document.getElementById("admin-signout-button");
+    if (adminSignOutButton) {
+        adminSignOutButton.addEventListener("click", async function() {
+            adminSignOutButton.disabled = true;
+            try {
+                await adminFirebaseAuthSdk.signOut(adminFirebaseAuth);
+                window.location.reload();
+            } catch (error) {
+                console.error("Admin sign-out failed:", error);
+                adminSignOutButton.disabled = false;
+            }
+        });
+    }
 
     function updateAdminThemeButton() {
         if (!adminThemeToggle) return;
@@ -344,6 +592,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         orderList.classList.toggle("orders-grid", isGrid);
         orderList.classList.toggle("orders-list", !isGrid);
+        orderList.dataset.view = selectedView;
 
         if (orderViewToggle) {
             orderViewToggle.textContent = isGrid ? "List View" : "Grid View";
@@ -397,10 +646,53 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     window.addEventListener("storage", function(event) {
-        if (event.key === "gdsonOrders") renderAdminOrders();
+        if (event.key === "gdsonOrders") {
+            renderAdminOrders();
+            updateCustomerAndSalesStats();
+            renderAdminCustomers();
+        }
     });
 
-    adminProducts = JSON.parse(localStorage.getItem("gdsonProducts")) || [];
+    const orderCloudStatus = document.getElementById("order-cloud-status");
+    window.gdsonRemoteOrders = null;
+    if (window.gdsonOrderCloudReady) {
+        window.gdsonOrderCloudReady.then(function(orderCloud) {
+            orderCloud.subscribeAdminOrders(function(orders) {
+                window.gdsonRemoteOrders = orders;
+                try {
+                    localStorage.setItem("gdsonOrders", JSON.stringify(orders));
+                } catch (error) {
+                    console.warn("Orders are synced, but could not be cached on this device.", error);
+                }
+                if (orderCloudStatus) {
+                    orderCloudStatus.textContent = "Orders are syncing with Firebase in real time.";
+                    orderCloudStatus.classList.remove("is-error");
+                }
+                renderAdminOrders();
+                updateCustomerAndSalesStats();
+                renderAdminCustomers();
+            }, function(error) {
+                console.error("Firebase order sync failed:", error);
+                if (orderCloudStatus) {
+                    orderCloudStatus.textContent = "Order sync is unavailable. Check Firestore rules and connection.";
+                    orderCloudStatus.classList.add("is-error");
+                }
+            });
+        }).catch(function(error) {
+            console.error("Firebase order sync could not start:", error);
+            if (orderCloudStatus) {
+                orderCloudStatus.textContent = "Order sync is unavailable. Check Firebase connection.";
+                orderCloudStatus.classList.add("is-error");
+            }
+        });
+    }
+
+    try {
+        const locallySavedProducts = JSON.parse(localStorage.getItem("gdsonProducts") || "[]");
+        adminProducts = Array.isArray(locallySavedProducts) ? locallySavedProducts : [];
+    } catch (error) {
+        adminProducts = [];
+    }
 
     const totalProducts = document.getElementById("total-products");
 
@@ -409,8 +701,194 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     renderAdminProducts(adminProducts);
+
+    const productCloudStatus = document.getElementById("product-cloud-status");
+    if (window.gdsonProductCloudReady) {
+        window.gdsonProductCloudReady.then(function(productCloud) {
+            productCloud.subscribe(function(products) {
+                let localProducts = [];
+                try {
+                    localProducts = JSON.parse(localStorage.getItem("gdsonProducts") || "[]");
+                    if (!Array.isArray(localProducts)) localProducts = [];
+                } catch (error) {
+                    localProducts = [];
+                }
+
+                const overrideMap = {};
+                products.filter(function(product) {
+                    return product.source === "catalogOverride" && product.catalogId;
+                }).forEach(function(product) {
+                    const copy = Object.assign({}, product);
+                    delete copy.firestoreId;
+                    delete copy.updatedAt;
+                    overrideMap[product.catalogId] = copy;
+                });
+
+                if (products.length > 0) {
+                    try {
+                        localStorage.setItem("gdsonProductOverrides", JSON.stringify(overrideMap));
+                    } catch (error) {
+                        console.warn("Could not cache product edits locally:", error);
+                    }
+                }
+
+                const staticProducts = localProducts.filter(function(product) {
+                    return product.source !== "admin";
+                }).map(function(product) {
+                    return Object.assign({}, product, overrideMap[product.catalogId] || {});
+                }).filter(function(product) {
+                    return !product.deleted;
+                });
+                const allCloudAdminProducts = products.filter(function(product) {
+                    return product.source === "admin";
+                });
+                const localOnlyProducts = localProducts.filter(function(product) {
+                    if (product.source !== "admin") return false;
+                    return !allCloudAdminProducts.some(function(cloudProduct) {
+                        return cloudProduct.name === product.name &&
+                            cloudProduct.category === product.category;
+                    });
+                });
+                const cloudProducts = allCloudAdminProducts.filter(function(product) {
+                    return !product.deleted;
+                });
+
+                adminProducts = staticProducts.concat(localOnlyProducts, cloudProducts);
+                if (totalProducts) totalProducts.textContent = adminProducts.length;
+                renderAdminProducts(adminProducts);
+                if (productCloudStatus) {
+                    productCloudStatus.textContent = localOnlyProducts.length
+                        ? "Cloud sync is active. " + localOnlyProducts.length +
+                            " older product(s) exist only in this browser; edit each to sync it."
+                        : "Product catalogue synced with Firebase across devices.";
+                    productCloudStatus.classList.remove("is-error");
+                }
+            }, function(error) {
+                console.error("Product catalogue sync failed:", error);
+                if (productCloudStatus) {
+                    productCloudStatus.textContent = "Cloud sync is unavailable. Check the Firestore rules and connection.";
+                    productCloudStatus.classList.add("is-error");
+                }
+            }, { admin: true });
+        }).catch(function(error) {
+            console.error("Could not connect the product catalogue:", error);
+            if (productCloudStatus) {
+                productCloudStatus.textContent = "Could not connect to the Firebase product catalogue.";
+                productCloudStatus.classList.add("is-error");
+            }
+        });
+    }
+
     renderAdminOrders();
     updateCustomerAndSalesStats();
+    renderAdminCustomers();
+
+    const editProductDialog = document.getElementById("edit-product-dialog");
+    const editProductForm = document.getElementById("edit-product-form");
+    const closeProductEditor = function() {
+        if (editProductDialog && editProductDialog.open) editProductDialog.close();
+        else if (editProductDialog) editProductDialog.removeAttribute("open");
+    };
+
+    ["cancel-product-edit", "cancel-product-edit-secondary"].forEach(function(id) {
+        const button = document.getElementById(id);
+        if (button) button.addEventListener("click", closeProductEditor);
+    });
+
+    if (editProductDialog) {
+        editProductDialog.addEventListener("click", function(event) {
+            if (event.target === editProductDialog) closeProductEditor();
+        });
+    }
+
+    if (editProductForm) {
+        editProductForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const productIndex = Number(editProductForm.dataset.productIndex);
+            const currentProduct = adminProducts[productIndex];
+            if (!currentProduct) return;
+
+            const saveButton = document.getElementById("save-product-edit");
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+            try {
+                const existingImages = Array.isArray(currentProduct.images) && currentProduct.images.length
+                    ? currentProduct.images.slice(0, 4)
+                    : (currentProduct.image ? [currentProduct.image] : []);
+                const images = [];
+                for (let i = 1; i <= 4; i++) {
+                    const input = document.getElementById("edit-product-image-" + i);
+                    const selectedFile = input.files && input.files[0];
+                    const image = input.dataset.removeImage === "true"
+                        ? ""
+                        : (selectedFile
+                            ? await compressProductImage(selectedFile)
+                            : await compressProductImageSource(existingImages[i - 1]));
+                    if (image) images.push(image);
+                }
+
+                const updatedProduct = {
+                    ...currentProduct,
+                    name: document.getElementById("edit-product-name").value.trim(),
+                    price: Number(document.getElementById("edit-product-price").value),
+                    category: document.getElementById("edit-product-category").value,
+                    description: document.getElementById("edit-product-description").value.trim(),
+                    images: images,
+                    image: images[0] || ""
+                };
+
+                if (!updatedProduct.name || !Number.isFinite(updatedProduct.price) || updatedProduct.price <= 0 ||
+                    !updatedProduct.category || !updatedProduct.description || !images.length) {
+                    alert("Enter the product details and keep or choose at least one image.");
+                    return;
+                }
+
+                updatedProduct.source = currentProduct.source === "admin"
+                    ? "admin"
+                    : (currentProduct.catalogId ? "catalogOverride" : "admin");
+                const productCloud = await window.gdsonProductCloudReady;
+                const cloudProduct = await productCloud.saveProduct(updatedProduct);
+                updatedProduct.firestoreId = cloudProduct.firestoreId;
+                updatedProduct.id = cloudProduct.id;
+
+                const currentIndex = adminProducts.findIndex(function(item) {
+                    if (currentProduct.firestoreId) return item.firestoreId === currentProduct.firestoreId;
+                    if (currentProduct.catalogId) return item.catalogId === currentProduct.catalogId;
+                    return item === currentProduct;
+                });
+                if (currentIndex >= 0) adminProducts[currentIndex] = updatedProduct;
+
+                if (updatedProduct.catalogId) {
+                    let overrides = {};
+                    try {
+                        overrides = JSON.parse(localStorage.getItem("gdsonProductOverrides")) || {};
+                    } catch (error) {
+                        overrides = {};
+                    }
+                    overrides[updatedProduct.catalogId] = {
+                        name: updatedProduct.name,
+                        price: updatedProduct.price,
+                        category: updatedProduct.category,
+                        description: updatedProduct.description,
+                        image: updatedProduct.image,
+                        images: updatedProduct.images
+                    };
+                    localStorage.setItem("gdsonProductOverrides", JSON.stringify(overrides));
+                }
+
+                const totalProducts = document.getElementById("total-products");
+                if (totalProducts) totalProducts.textContent = adminProducts.length;
+                renderAdminProducts(adminProducts);
+                closeProductEditor();
+            } catch (error) {
+                console.error("Product update error:", error);
+                alert("Unable to update product. Try using smaller images.");
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = "Save Changes";
+            }
+        });
+    }
 
 
     // ==================================
@@ -526,6 +1004,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 );
 
                 const newProduct = {
+                    id: "admin-" + (window.crypto && crypto.randomUUID
+                        ? crypto.randomUUID()
+                        : Date.now().toString(36) + Math.random().toString(36).slice(2)),
                     name: name,
                     price: price,
                     category: category,
@@ -536,12 +1017,14 @@ document.addEventListener("DOMContentLoaded", function() {
                     source: "admin"
                 };
 
-                adminProducts.push(newProduct);
+                const productCloud = await window.gdsonProductCloudReady;
+                const cloudProduct = await productCloud.saveProduct(newProduct);
+                newProduct.firestoreId = cloudProduct.firestoreId;
 
-                localStorage.setItem(
-                    "gdsonProducts",
-                    JSON.stringify(adminProducts)
-                );
+                adminProducts = adminProducts.filter(function(product) {
+                    return product.firestoreId !== cloudProduct.firestoreId && product.id !== cloudProduct.id;
+                });
+                adminProducts.push(newProduct);
 
                 if (totalProducts) {
                     totalProducts.textContent = adminProducts.length;
@@ -561,7 +1044,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     }
                 }
 
-                alert("Product added successfully!");
+                alert("Product added and synced with Firebase!");
 
             } catch (error) {
 
@@ -584,3 +1067,236 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
 });
+// CUSTOMER MANAGEMENT
+function renderAdminCustomersLegacy() {
+    const customerList = document.getElementById("admin-customer-list");
+
+    if (!customerList) return;
+
+    let orders = [];
+
+    try {
+        orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
+        if (!Array.isArray(orders)) orders = [];
+    } catch (error) {
+        orders = [];
+    }
+
+    customerList.replaceChildren();
+
+    if (orders.length === 0) {
+        customerList.textContent = "No customer records available yet.";
+        return;
+    }
+
+    // GROUP ORDERS BY CUSTOMER EMAIL
+    const customers = new Map();
+
+    orders.forEach(function(order) {
+        const email = (order.customerEmail || "").trim().toLowerCase();
+
+        if (!email) return;
+
+        if (!customers.has(email)) {
+            customers.set(email, {
+                name: order.customerName || order.customer || "Unknown",
+                email: email,
+                phone: order.customerPhone || "Not provided",
+                address: order.deliveryAddress || "Not provided",
+                orders: [],
+                totalSpent: 0
+            });
+        }
+
+        const customer = customers.get(email);
+
+        customer.orders.push(order);
+        customer.totalSpent += Number(order.total) || 0;
+
+        if (order.customerPhone) {
+            customer.phone = order.customerPhone;
+        }
+
+        if (order.deliveryAddress) {
+            customer.address = order.deliveryAddress;
+        }
+    });
+
+    if (customers.size === 0) {
+        customerList.textContent = "No customer records available yet.";
+        return;
+    }
+
+    customers.forEach(function(customer) {
+        const card = document.createElement("article");
+        card.className = "admin-customer-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = customer.name;
+        card.appendChild(heading);
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + customer.email;
+        card.appendChild(email);
+
+        const phone = document.createElement("p");
+        phone.textContent = "Phone: " + customer.phone;
+        card.appendChild(phone);
+
+        const address = document.createElement("p");
+        address.textContent = "Delivery Address: " + customer.address;
+        card.appendChild(address);
+
+        const orderCount = document.createElement("p");
+        orderCount.textContent = "Total Orders: " + customer.orders.length;
+        card.appendChild(orderCount);
+
+        const spending = document.createElement("p");
+        spending.textContent = "Total Spending: ₦" +
+            customer.totalSpent.toLocaleString();
+        card.appendChild(spending);
+
+        const historyHeading = document.createElement("h4");
+        historyHeading.textContent = "Order History";
+        card.appendChild(historyHeading);
+
+        customer.orders.forEach(function(order) {
+            const history = document.createElement("p");
+
+            history.textContent =
+                (order.orderID || "Unknown Order") +
+                " — ₦" + Number(order.total || 0).toLocaleString() +
+                " — " + (order.status || "Pending");
+
+            card.appendChild(history);
+        });
+
+        customerList.appendChild(card);
+    });
+}
+
+function getAdminOrders() {
+    if (Array.isArray(window.gdsonRemoteOrders)) return window.gdsonRemoteOrders;
+    try {
+        const orders = JSON.parse(localStorage.getItem("gdsonOrders")) || [];
+        return Array.isArray(orders) ? orders : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function updateCustomerAndSalesStats() {
+    const orders = getAdminOrders();
+    const customerEmails = new Set(orders.map(function(order) {
+        return String(order.customerEmail || "").trim().toLowerCase();
+    }).filter(Boolean));
+    const customerCount = document.getElementById("total-customers");
+    const salesTotal = document.getElementById("total-sales");
+    if (customerCount) customerCount.textContent = customerEmails.size;
+    if (salesTotal) {
+        const total = orders.reduce(function(sum, order) {
+            return sum + (Number(order.total) || 0);
+        }, 0);
+        salesTotal.textContent = "₦" + total.toLocaleString();
+    }
+}
+
+function renderAdminCustomers() {
+    const customerList = document.getElementById("admin-customer-list");
+    if (!customerList) return;
+
+    const searchInput = document.getElementById("customer-search");
+    const historyPanel = document.getElementById("admin-customer-orders");
+    const historyDetails = document.getElementById("admin-customer-order-details");
+    const selectedEmail = customerList.dataset.selectedEmail || "";
+    const customers = new Map();
+
+    getAdminOrders().forEach(function(order) {
+        const email = String(order.customerEmail || "").trim().toLowerCase();
+        if (!email) return;
+        const address = order.deliveryAddress && typeof order.deliveryAddress === "object"
+            ? order.deliveryAddress : {};
+        let customer = customers.get(email);
+        if (!customer) {
+            customer = {
+                name: order.customerName || order.customer || "Unknown",
+                email: email,
+                phone: "Not provided",
+                address: "Not provided",
+                orders: []
+            };
+            customers.set(email, customer);
+        }
+        customer.orders.push(order);
+        customer.phone = order.customerPhone || address.phone || customer.phone;
+        const formattedAddress = [address.street, address.city, address.state].filter(Boolean).join(", ");
+        customer.address = formattedAddress ||
+            (typeof order.deliveryAddress === "string" ? order.deliveryAddress : customer.address);
+    });
+
+    customerList.replaceChildren();
+    if (!customers.size) {
+        customerList.textContent = "No customer records available yet.";
+        if (historyPanel) historyPanel.hidden = true;
+        return;
+    }
+
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const matchingCustomers = Array.from(customers.values()).filter(function(customer) {
+        return customer.name.toLowerCase().includes(query) || customer.email.includes(query);
+    });
+    if (searchInput) searchInput.oninput = renderAdminCustomers;
+    if (!matchingCustomers.length) {
+        customerList.textContent = "No customers match your search.";
+        if (historyPanel) historyPanel.hidden = true;
+        return;
+    }
+
+    matchingCustomers.forEach(function(customer) {
+        const card = document.createElement("article");
+        card.className = "admin-customer-card";
+        const select = document.createElement("button");
+        select.type = "button";
+        select.className = "admin-customer-select";
+        select.setAttribute("aria-pressed", String(customer.email === selectedEmail));
+        select.textContent = customer.name + " · " + customer.email + " · " +
+            customer.orders.length + " order" + (customer.orders.length === 1 ? "" : "s");
+        select.addEventListener("click", function() {
+            customerList.dataset.selectedEmail = customer.email;
+            renderAdminCustomers();
+        });
+        const contact = document.createElement("p");
+        contact.textContent = "Phone: " + customer.phone + " · Delivery address: " + customer.address;
+        const firstPurchase = document.createElement("p");
+        const oldestOrder = customer.orders[customer.orders.length - 1];
+        firstPurchase.textContent = "First purchase: " + (oldestOrder.date || "Date unavailable");
+        card.append(select, contact, firstPurchase);
+        customerList.appendChild(card);
+    });
+
+    const selected = customers.get(selectedEmail);
+    if (!selected || !matchingCustomers.some(function(customer) { return customer.email === selectedEmail; })) {
+        if (historyPanel) historyPanel.hidden = true;
+        return;
+    }
+    if (!historyPanel || !historyDetails) return;
+    historyPanel.hidden = false;
+    historyDetails.replaceChildren();
+    selected.orders.forEach(function(order) {
+        const article = document.createElement("article");
+        article.className = "admin-customer-order";
+        const title = document.createElement("h4");
+        title.textContent = (order.orderID || "Order") + " · ₦" + Number(order.total || 0).toLocaleString();
+        const metadata = document.createElement("p");
+        metadata.textContent = (order.date || "Date unavailable") + " · " +
+            (order.paymentMethod || "Payment method unavailable") + " · " + (order.status || "Pending");
+        const products = document.createElement("ul");
+        (Array.isArray(order.items) ? order.items : []).forEach(function(item) {
+            const product = document.createElement("li");
+            product.textContent = (item.name || "Product") + " × " + (Number(item.quantity) || 1);
+            products.appendChild(product);
+        });
+        article.append(title, metadata, products);
+        historyDetails.appendChild(article);
+    });
+}

@@ -213,52 +213,6 @@ if (shopLink) {
         }
     });
 }
-const categoriesLink = document.getElementById("categories-link");
-const categoryDropdown = document.getElementById("category-dropdown");
-
-if (categoriesLink && categoryDropdown) {
-    categoriesLink.addEventListener("click", function(event) {
-        event.preventDefault();
-
-        if (categoryDropdown.style.display === "block") {
-            categoryDropdown.style.display = "none";
-        } else {
-            categoryDropdown.style.display = "block";
-        }
-    });
-}
-
-if (categoryDropdown) {
-    categoryDropdown.querySelectorAll('a[href^="#"]').forEach(function(categoryLink) {
-        categoryLink.addEventListener("click", function(event) {
-            event.preventDefault();
-
-            const target = document.querySelector(categoryLink.getAttribute("href"));
-            if (!target) return;
-
-            document.querySelectorAll(".product-card").forEach(function(card) {
-                card.style.display = "";
-            });
-            const searchMessage = document.getElementById("search-message");
-            if (searchMessage) searchMessage.textContent = "";
-
-            document.querySelectorAll(".featured-products").forEach(function(section) {
-                section.style.display = "none";
-            });
-
-            let section = target;
-            while (section && section !== document.querySelector("main")) {
-                if (section.matches(".featured-products")) {
-                    section.style.display = "block";
-                }
-                section = section.parentElement;
-            }
-
-            categoryDropdown.style.display = "none";
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-    });
-}
 // PRODUCT SEARCH
 
 const searchInput = document.getElementById("search-input");
@@ -1360,6 +1314,10 @@ const paymentMethodStep = document.getElementById("payment-method-step");
 
 const customerNameInput = document.getElementById("customer-name");
 const customerEmailInput = document.getElementById("customer-email");
+const deliveryAddressInput = document.getElementById("delivery-address");
+const deliveryStateInput = document.getElementById("delivery-state");
+const deliveryCityInput = document.getElementById("delivery-city");
+const deliveryPhoneInput = document.getElementById("delivery-phone");
 const customerFormError = document.getElementById("customer-form-error");
 
 const confirmCustomerDetails = document.getElementById("confirm-customer-details");
@@ -1385,6 +1343,7 @@ const giftCardAmount = document.getElementById("gift-card-amount");
 
 if (checkoutButton && checkoutSection && closeCheckout && paymentBack && paymentOptions &&
     customerInfoStep && paymentMethodStep && customerNameInput && customerEmailInput &&
+    deliveryAddressInput && deliveryStateInput && deliveryCityInput && deliveryPhoneInput &&
     customerFormError && confirmCustomerDetails && bankOption && giftOption && bankSection && giftSection && transferCompleted &&
     giftCardCode && redeemCode && notification && closePaymentNotification && continueShoppingButton &&
     paymentSuccessOrderId && paymentSuccessItems && paymentSuccessTotal &&
@@ -1483,6 +1442,27 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
             return;
         }
 
+        const requiredDeliveryFields = [
+            [deliveryAddressInput, "Please enter your street address."],
+            [deliveryStateInput, "Please select your state."],
+            [deliveryCityInput, "Please enter your city."],
+            [deliveryPhoneInput, "Please enter a contact phone number."]
+        ];
+        for (const [field, message] of requiredDeliveryFields) {
+            if (!field.value.trim()) {
+                customerFormError.textContent = message;
+                customerFormError.hidden = false;
+                field.focus();
+                return;
+            }
+        }
+        if (!deliveryPhoneInput.checkValidity()) {
+            customerFormError.textContent = "Please enter a valid contact phone number.";
+            customerFormError.hidden = false;
+            deliveryPhoneInput.focus();
+            return;
+        }
+
         customerFormError.hidden = true;
         customerFormError.textContent = "";
         customerInfoStep.hidden = true;
@@ -1497,6 +1477,16 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
     customerEmailInput.addEventListener("input", function() {
         customerFormError.hidden = true;
         customerFormError.textContent = "";
+    });
+    [deliveryAddressInput, deliveryStateInput, deliveryCityInput, deliveryPhoneInput].forEach(function(field) {
+        field.addEventListener("input", function() {
+            customerFormError.hidden = true;
+            customerFormError.textContent = "";
+        });
+        field.addEventListener("change", function() {
+            customerFormError.hidden = true;
+            customerFormError.textContent = "";
+        });
     });
 
     bankOption.addEventListener("click", function() {
@@ -1519,6 +1509,11 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
 
     function showOrderConfirmation(order) {
         paymentSuccessOrderId.textContent = order.orderID;
+        const paymentStatus = document.getElementById("payment-success-payment-status");
+        if (paymentStatus) paymentStatus.textContent = order.paymentStatus || "Pending verification";
+        const deliveryStatus = document.getElementById("payment-success-delivery-status");
+        if (deliveryStatus) watchCustomerOrderStatus(order.orderID, deliveryStatus);
+        if (orderTrackingInput) orderTrackingInput.value = order.orderID;
         paymentSuccessTotal.textContent = formatPrice(order.total);
         paymentSuccessItems.replaceChildren();
 
@@ -1556,13 +1551,18 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
         if (event.target === notification) closeOrderConfirmation();
     });
 
-    transferCompleted.addEventListener("click", function() {
-        const order = createCustomerOrder("Bank Transfer");
-        if (!order) return;
-        cart = [];
-        updateCart();
-        closePaymentPopup();
-        showOrderConfirmation(order);
+    transferCompleted.addEventListener("click", async function() {
+        transferCompleted.disabled = true;
+        try {
+            const order = await createCustomerOrder("Bank Transfer");
+            if (!order) return;
+            cart = [];
+            updateCart();
+            closePaymentPopup();
+            showOrderConfirmation(order);
+        } finally {
+            transferCompleted.disabled = false;
+        }
     });
 
     giftCardCode.addEventListener("input", function() {
@@ -1572,20 +1572,25 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
             .toUpperCase();
     });
 
-    redeemCode.addEventListener("click", function() {
-        const code = giftCardCode.value.trim();
-        if (!/^[A-Z0-9]{6}$/.test(code)) {
-            alert("Please enter a valid 6-character gift card code using letters and numbers.");
-            return;
-        }
+    redeemCode.addEventListener("click", async function() {
+        redeemCode.disabled = true;
+        try {
+            const code = giftCardCode.value.trim();
+            if (!/^[A-Z0-9]{6}$/.test(code)) {
+                alert("Please enter a valid 6-character gift card code using letters and numbers.");
+                return;
+            }
 
-        const order = createCustomerOrder("Gift Card");
-        if (!order) return;
-        cart = [];
-        updateCart();
-        closePaymentPopup();
-        showOrderConfirmation(order);
-        giftCardCode.value = "";
+            const order = await createCustomerOrder("Gift Card");
+            if (!order) return;
+            cart = [];
+            updateCart();
+            closePaymentPopup();
+            showOrderConfirmation(order);
+            giftCardCode.value = "";
+        } finally {
+            redeemCode.disabled = false;
+        }
     });
 }
 
@@ -1604,6 +1609,10 @@ catalogueCards.forEach(function(card, index) {
 });
 
 function applyCatalogueFilters() {
+
+    const currentCatalogueCards = Array.from(
+        document.querySelectorAll(".product-card")
+    );
 
     const selectedCategory = categoryFilter.value;
     const selectedPrice = priceSort.value;
@@ -1641,7 +1650,7 @@ function applyCatalogueFilters() {
     });
 
     // Apply category, rating and search filters
-    catalogueCards.forEach(function(card) {
+    currentCatalogueCards.forEach(function(card) {
 
         const section = card.closest(".featured-products");
 
@@ -1746,9 +1755,22 @@ function saveProductCatalogueForAdmin() {
         ".product-card:not(.admin-added-product)"
     );
 
+    let productOverrides = {};
+    try {
+        productOverrides = JSON.parse(localStorage.getItem("gdsonProductOverrides")) || {};
+    } catch (error) {
+        productOverrides = {};
+    }
+
     const staticProducts = Array.from(staticCards).map(function(card) {
 
-        const section = card.closest(".featured-products");
+        let section = card.closest(".featured-products");
+        const originalName = card.dataset.originalName || card.dataset.name ||
+            card.querySelector("h3")?.textContent.trim() || "Product";
+        const catalogId = card.dataset.catalogId ||
+            ((section ? section.id : "uncategorized") + "::" + originalName.toLowerCase());
+        card.dataset.originalName = originalName;
+        card.dataset.catalogId = catalogId;
 
         const images = [
             card.dataset.image1,
@@ -1757,10 +1779,9 @@ function saveProductCatalogueForAdmin() {
             card.dataset.image4
         ].filter(Boolean);
 
-        return {
-            name: card.dataset.name ||
-                card.querySelector("h3")?.textContent.trim(),
-
+        const product = {
+            catalogId: catalogId,
+            name: originalName,
             price: Number(
                 (card.dataset.price || "").replace(/[^\d.]/g, "")
             ),
@@ -1775,7 +1796,50 @@ function saveProductCatalogueForAdmin() {
 
             description: card.dataset.description || ""
         };
-    });
+
+        Object.assign(product, productOverrides[catalogId] || {});
+
+        if (product.deleted) {
+            card.remove();
+            return null;
+        }
+
+        card.dataset.name = product.name;
+        card.dataset.price = formatPrice(Number(product.price) || 0);
+        card.dataset.description = product.description || "";
+        for (let i = 1; i <= 4; i++) {
+            if (product.images && product.images[i - 1]) {
+                card.dataset["image" + i] = product.images[i - 1];
+            } else {
+                delete card.dataset["image" + i];
+            }
+        }
+
+        const title = card.querySelector(".product-info h3");
+        const price = card.querySelector(".product-price");
+        const image = card.querySelector(".main-image");
+        if (title) title.textContent = product.name;
+        if (price) price.textContent = formatPrice(Number(product.price) || 0);
+        if (image && product.images && product.images[0]) {
+            image.src = product.images[0];
+            image.alt = product.name;
+        }
+
+        const categoryContainers = {
+            wristwatches: "wristwatches",
+            accessories: "accessories",
+            appliances: "appliances",
+            electronics: "electronics",
+            fashion: "fashion"
+        };
+        const destination = document.getElementById(categoryContainers[product.category]);
+        const destinationContainer = destination && destination.querySelector(".product-container");
+        if (destinationContainer && !destinationContainer.contains(card)) {
+            destinationContainer.appendChild(card);
+        }
+
+        return product;
+    }).filter(Boolean);
 
     // Keep products created through Admin
     let savedProducts = [];
@@ -1788,14 +1852,16 @@ function saveProductCatalogueForAdmin() {
         console.error("Could not read saved products:", error);
     }
 
-    const adminProducts = savedProducts.filter(function(product) {
-        return product.source === "admin";
-    });
+    const remoteCatalogueIsReady = Array.isArray(window.gdsonRemoteProducts);
+    const adminProducts = remoteCatalogueIsReady
+        ? window.gdsonRemoteProducts
+        : savedProducts.filter(function(product) {
+            return product.source === "admin";
+        });
 
-    const allProducts = [
-        ...staticProducts,
-        ...adminProducts
-    ];
+    const allProducts = remoteCatalogueIsReady
+        ? staticProducts
+        : [...staticProducts, ...adminProducts];
 
     try {
         localStorage.setItem(
@@ -1862,6 +1928,9 @@ function displayAdminProductsOnShoppingPage(products) {
         card.dataset.price = String(price);
         card.dataset.rating = product.rating || 0;
         card.dataset.description = product.description || "";
+        card.dataset.originalOrder = String(
+            document.querySelectorAll(".product-card").length
+        );
 
         images.slice(0, 4).forEach(function(image, index) {
             card.dataset["image" + (index + 1)] = image;
@@ -1917,6 +1986,64 @@ function displayAdminProductsOnShoppingPage(products) {
 // RUN CATALOGUE CONNECTION
 saveProductCatalogueForAdmin();
 
+if (window.gdsonProductCloudReady) {
+    window.gdsonProductCloudReady.then(function(productCloud) {
+        productCloud.subscribe(function(products) {
+            const adminProducts = products.filter(function(product) {
+                return product.source === "admin" && !product.deleted;
+            });
+            const overrides = products.filter(function(product) {
+                return product.source === "catalogOverride" && product.catalogId;
+            });
+
+            if (products.length > 0) {
+                window.gdsonRemoteProducts = adminProducts;
+                const overrideMap = {};
+                overrides.forEach(function(product) {
+                    const copy = Object.assign({}, product);
+                    delete copy.firestoreId;
+                    delete copy.updatedAt;
+                    overrideMap[product.catalogId] = copy;
+                });
+                try {
+                    localStorage.setItem("gdsonProductOverrides", JSON.stringify(overrideMap));
+                } catch (error) {
+                    console.warn("Could not cache product overrides locally:", error);
+                }
+                saveProductCatalogueForAdmin();
+            }
+        }, function(error) {
+            console.error("Could not sync the product catalogue:", error);
+        });
+    }).catch(function(error) {
+        console.error("Firebase product catalogue is unavailable:", error);
+    });
+}
+
+window.addEventListener("storage", function(event) {
+    if (event.key === "gdsonProductOverrides") {
+        saveProductCatalogueForAdmin();
+        return;
+    }
+
+    if (event.key === "gdsonProducts") {
+        try {
+            let adminProducts = window.gdsonRemoteProducts;
+            if (!Array.isArray(adminProducts)) {
+                const savedProducts = JSON.parse(event.newValue || "[]");
+                adminProducts = Array.isArray(savedProducts)
+                    ? savedProducts.filter(function(product) {
+                        return product.source === "admin";
+                    })
+                    : [];
+            }
+            displayAdminProductsOnShoppingPage(adminProducts);
+        } catch (error) {
+            console.error("Could not refresh saved products:", error);
+        }
+    }
+});
+
 
 // ==========================================
 // GDSON-SHOPPING ORDER MANAGEMENT
@@ -1924,7 +2051,57 @@ saveProductCatalogueForAdmin();
 
 const orderStorageKey = "gdsonOrders";
 
-function createCustomerOrder(paymentMethod) {
+function createSecureOrderId() {
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+        throw new Error("Secure order ID generation is not available in this browser.");
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    return "GDS-" + Array.from(bytes).map(function(byte) {
+        return byte.toString(16).padStart(2, "0");
+    }).join("");
+}
+
+let activeOrderStatusUnsubscribe = null;
+
+function watchCustomerOrderStatus(orderID, output) {
+    if (!output) return;
+    if (activeOrderStatusUnsubscribe) activeOrderStatusUnsubscribe();
+    output.textContent = "Checking order status…";
+    window.gdsonOrderCloudReady.then(function(orderCloud) {
+        activeOrderStatusUnsubscribe = orderCloud.subscribeOrderStatus(orderID, function(status) {
+            output.textContent = status
+                ? (output.id === "payment-success-delivery-status" ? status : "Delivery status: " + status)
+                : "No order was found for that ID. Check the ID and try again.";
+            output.dataset.state = status ? "available" : "missing";
+        }, function(error) {
+            output.textContent = error.message || "Order status could not be loaded.";
+            output.dataset.state = "error";
+        });
+    }).catch(function(error) {
+        console.error("Could not connect to order tracking:", error);
+        output.textContent = "Order tracking is unavailable. Check your connection and try again.";
+        output.dataset.state = "error";
+    });
+}
+
+const orderTrackingForm = document.getElementById("order-tracking-form");
+const orderTrackingInput = document.getElementById("order-tracking-id");
+const orderTrackingStatus = document.getElementById("order-tracking-status");
+if (orderTrackingForm && orderTrackingInput && orderTrackingStatus) {
+    orderTrackingForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        watchCustomerOrderStatus(orderTrackingInput.value.trim(), orderTrackingStatus);
+    });
+    try {
+        const lastOrderId = localStorage.getItem("gdsonLastOrderId");
+        if (lastOrderId) orderTrackingInput.value = lastOrderId;
+    } catch (error) {
+        // Tracking remains available if browser storage is disabled.
+    }
+}
+
+async function createCustomerOrder(paymentMethod) {
 
     if (!cart || cart.length === 0) {
         alert("Your cart is empty. Please add products before checkout.");
@@ -1934,9 +2111,13 @@ function createCustomerOrder(paymentMethod) {
     // Get customer information
     const customerName = document.getElementById("customer-name").value.trim();
     const customerEmail = document.getElementById("customer-email").value.trim();
+    const deliveryAddress = document.getElementById("delivery-address").value.trim();
+    const deliveryState = document.getElementById("delivery-state").value.trim();
+    const deliveryCity = document.getElementById("delivery-city").value.trim();
+    const deliveryPhone = document.getElementById("delivery-phone").value.trim();
 
-    if (!customerName || !customerEmail) {
-        alert("Please enter your full name and email address.");
+    if (!customerName || !customerEmail || !deliveryAddress || !deliveryState || !deliveryCity || !deliveryPhone) {
+        alert("Please complete your name, email, and delivery address before continuing.");
         return null;
     }
 
@@ -1965,7 +2146,6 @@ function createCustomerOrder(paymentMethod) {
         return {
             name: item.name,
             price: price,
-            image: item.image,
             quantity: item.quantity,
             subtotal: price * item.quantity
         };
@@ -1976,14 +2156,12 @@ function createCustomerOrder(paymentMethod) {
         return sum + item.subtotal;
     }, 0);
 
-    let nextOrderTimestamp = Date.now();
-    let orderID = "GDS-" + nextOrderTimestamp;
-
-    while (orders.some(function(existingOrder) {
-        return existingOrder.orderID === orderID;
-    })) {
-        nextOrderTimestamp++;
-        orderID = "GDS-" + nextOrderTimestamp;
+    let orderID;
+    try {
+        orderID = createSecureOrderId();
+    } catch (error) {
+        alert(error.message);
+        return null;
     }
 
     const order = {
@@ -1998,33 +2176,41 @@ function createCustomerOrder(paymentMethod) {
 
         customerEmail: customerEmail,
 
+        deliveryAddress: {
+            street: deliveryAddress,
+            state: deliveryState,
+            city: deliveryCity,
+            phone: deliveryPhone
+        },
+
         items: orderItems,
 
         total: total,
 
         paymentMethod: paymentMethod,
 
-        paymentStatus: "Paid",
+        paymentStatus: "Pending verification",
 
         status: "Pending"
 
     };
 
-    orders.unshift(order);
-
     try {
-
-        localStorage.setItem(
-            orderStorageKey,
-            JSON.stringify(orders)
-        );
-
-        return order;
+        const orderCloud = await window.gdsonOrderCloudReady;
+        const savedOrder = await orderCloud.createCustomerOrder(order);
+        orders.unshift(savedOrder);
+        try {
+            localStorage.setItem(orderStorageKey, JSON.stringify(orders));
+            localStorage.setItem("gdsonLastOrderId", orderID);
+        } catch (storageError) {
+            console.warn("Order saved to Firebase, but local browser storage could not be updated.", storageError);
+        }
+        return savedOrder;
 
     } catch (error) {
 
         console.error("Unable to save order:", error);
-        alert("Unable to save your order. Please try again.");
+        alert("Unable to save your order to Firebase. Please check your connection and try again.");
 
         return null;
     }

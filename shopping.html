@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GDSON-SHOPPING | Shop</title>
     <script>try { const savedTheme = localStorage.getItem("gdson-theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (_) {}</script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-products.js" defer></script>
+    <script src="firebase-orders.js" defer></script>
     <script src="project.js" defer></script>
     <link rel="stylesheet" href="project.css">
 </head>
@@ -19,16 +22,6 @@
     <nav class="shopping-nav">
         <a href="index.html"><span aria-hidden="true">🏠</span> Home</a>
         <a href="#" id="shop-link"><span aria-hidden="true">🛒</span> Shop</a>
-        <a href="#" id="categories-link">Categories ▼</a>
-<div class="category-dropdown" id="category-dropdown">
-        <a href="#wristwatches">Wristwatches</a>
-        <a href="#accessories">Accessories</a>
-        <a href="#appliances">Appliances</a>
-        <a href="#electronics">Electronics</a>
-        <a href="#fashion">Fashion</a>
-
-</div>
-    
     </nav>
 <div class="cart">
     <a href="#" id="cart-button">
@@ -101,6 +94,7 @@
 
         <section class="product-categories shop-page-categories" aria-label="Shop by category">
             <h2>Shop By Category <span aria-hidden="true">🛍️🛒</span></h2>
+            <p class="shop-category-note">We deal in all kinds of:</p>
             <div class="shop-category-links">
                 <a href="#wristwatches">Wristwatches</a>
                 <a href="#accessories">Accessories</a>
@@ -1150,6 +1144,16 @@
             Proceed to Checkout
         </button>
     </div>
+    <section class="order-tracking" aria-labelledby="order-tracking-title">
+        <h3 id="order-tracking-title">Track an order</h3>
+        <p>Enter the order ID from your confirmation to check its current delivery status.</p>
+        <form id="order-tracking-form" class="order-tracking-form">
+            <label class="visually-hidden" for="order-tracking-id">Order ID</label>
+            <input id="order-tracking-id" name="orderId" type="text" placeholder="GDS-…" autocomplete="off" required>
+            <button type="submit">Check status</button>
+        </form>
+        <p id="order-tracking-status" class="order-tracking-status" role="status" aria-live="polite"></p>
+    </section>
     <!-- PAYMENT NOTIFICATION -->
 <div id="payment-notification" class="payment-notification" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" hidden>
     <div class="payment-success-card">
@@ -1162,7 +1166,8 @@
             <div id="payment-success-items"></div>
         </section>
         <p class="payment-success-total">Total: <strong id="payment-success-total"></strong></p>
-        <p class="payment-success-status">Payment Status: <strong>Confirmed</strong></p>
+        <p class="payment-success-status">Payment Status: <strong id="payment-success-payment-status">Pending verification</strong></p>
+        <p class="payment-success-status">Delivery Status: <strong id="payment-success-delivery-status">Pending</strong></p>
         <div class="payment-success-actions">
             <button type="button" id="continue-shopping" class="success-action-button">Continue Shopping</button>
             <a href="index.html" class="success-action-button success-home-button">Back to Home</a>
@@ -1195,25 +1200,41 @@
         and tracking information.
     </p>
 
-    <div class="customer-checkout-details">
+    <div class="customer-checkout-details customer-details-grid">
 
-        <label for="customer-name">Full Name</label>
+        <div class="checkout-field"><label for="customer-name">Full Name</label>
         <input
             type="text"
             id="customer-name"
             placeholder="Enter your full name"
             autocomplete="name"
             required
-        >
+        ></div>
 
-        <label for="customer-email">Email Address</label>
+        <div class="checkout-field"><label for="customer-email">Email Address</label>
         <input
             type="email"
             id="customer-email"
             placeholder="Enter your email address"
             autocomplete="email"
             required
-        >
+        ></div>
+
+        <h3 class="delivery-address-heading">Delivery Address</h3>
+        <div class="checkout-field"><label for="delivery-address">Street Address</label>
+        <input type="text" id="delivery-address" placeholder="House number and street" autocomplete="street-address" required></div>
+
+        <div class="checkout-field"><label for="delivery-state">State</label>
+        <select id="delivery-state" autocomplete="address-level1" required>
+            <option value="">Select your state</option>
+            <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option><option>Federal Capital Territory</option>
+        </select></div>
+
+        <div class="checkout-field"><label for="delivery-city">City</label>
+        <input type="text" id="delivery-city" placeholder="Enter your city" autocomplete="address-level2" required></div>
+
+        <div class="checkout-field"><label for="delivery-phone">Contact Phone</label>
+        <input type="tel" id="delivery-phone" placeholder="e.g. 08012345678" autocomplete="tel" pattern="[+0-9() -]{7,20}" required></div>
 
         <p id="customer-form-error" class="customer-form-error" role="alert" aria-live="polite" hidden></p>
 
