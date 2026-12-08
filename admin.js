@@ -471,6 +471,57 @@ document.addEventListener("DOMContentLoaded", async function() {
         const firebaseServices = await window.firebaseReady;
         adminFirebaseAuth = firebaseServices.auth;
         adminFirebaseAuthSdk = firebaseServices.authSdk;
+        // FORGOT PASSWORD
+const forgotPasswordButton = document.getElementById("admin-forgot-password");
+
+if (forgotPasswordButton) {
+    forgotPasswordButton.addEventListener("click", async function() {
+
+        const emailInput = document.getElementById("admin-auth-email");
+        const email = emailInput.value.trim();
+
+        if (!email) {
+            adminAuthMessage.textContent = "Enter your admin email first.";
+            return;
+        }
+
+        if (!emailInput.checkValidity()) {
+            emailInput.reportValidity();
+            adminAuthMessage.textContent = "Enter a valid email address for your Firebase account.";
+            return;
+        }
+
+        forgotPasswordButton.disabled = true;
+        forgotPasswordButton.textContent = "Sending...";
+
+        try {
+            await adminFirebaseAuthSdk.sendPasswordResetEmail(
+                adminFirebaseAuth,
+                email
+            );
+
+            adminAuthMessage.textContent =
+                "If this email belongs to a Firebase account, a password reset link is on its way. Check your inbox and spam folder, then open the newest email link.";
+
+        } catch (error) {
+            console.error("Password reset failed:", error);
+            const resetMessages = {
+                "auth/invalid-email": "That email address is not valid. Check it and try again.",
+                "auth/user-not-found": "No Firebase account was found for that email. Check the exact email used when adding the admin user.",
+                "auth/operation-not-allowed": "Email/password sign-in is disabled for this Firebase project. Enable it under Firebase Console > Authentication > Sign-in method.",
+                "auth/too-many-requests": "Firebase temporarily limited password reset requests. Wait a while, then try again.",
+                "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again."
+            };
+            adminAuthMessage.textContent = resetMessages[error.code]
+                || "Firebase could not send the reset email. Check the browser console for the Firebase error code and try again.";
+
+        } finally {
+            forgotPasswordButton.disabled = false;
+            forgotPasswordButton.textContent = "Forgot Password?";
+        }
+    });
+}
+
 
         const signedInUser = await new Promise(function(resolve, reject) {
             const unsubscribe = adminFirebaseAuthSdk.onAuthStateChanged(
@@ -508,16 +559,27 @@ document.addEventListener("DOMContentLoaded", async function() {
 
                         if (credential.user.uid !== window.GDSON_ADMIN_UID) {
                             await adminFirebaseAuthSdk.signOut(adminFirebaseAuth);
-                            throw new Error("This account is not approved for admin access.");
+                            const authorizationError = new Error("This Firebase account UID does not match the admin UID configured for this site.");
+                            authorizationError.code = "admin/not-authorized";
+                            throw authorizationError;
                         }
 
                         window.location.reload();
                     } catch (error) {
                         console.error("Admin sign-in failed:", error);
                         if (adminAuthMessage) {
-                            adminAuthMessage.textContent = error.code === "auth/invalid-credential"
-                                ? "The email or password is incorrect. Try again."
-                                : "Unable to sign in. Check your details and try again.";
+                            const signInMessages = {
+                                "auth/invalid-credential": "Firebase rejected this email/password combination. Use the exact email listed in Firebase Console > Authentication > Users, then reset its password if needed.",
+                                "auth/user-not-found": "No Firebase Authentication user was found for that email. Check Firebase Console > Authentication > Users.",
+                                "auth/wrong-password": "The password is incorrect. Use Forgot Password? and follow the newest reset email link.",
+                                "auth/invalid-email": "Enter a valid email address.",
+                                "auth/user-disabled": "This Firebase user is disabled. Re-enable it under Firebase Console > Authentication > Users.",
+                                "auth/too-many-requests": "Firebase temporarily limited sign-in attempts. Wait a while, then try again.",
+                                "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again.",
+                                "admin/not-authorized": "Firebase accepted the email and password, but this account is not authorized as the site admin. The account UID must match GDSON_ADMIN_UID in firebase-config.js."
+                            };
+                            adminAuthMessage.textContent = signInMessages[error.code]
+                                || "Unable to sign in. Check your internet connection and Firebase project settings, then try again.";
                         }
                     } finally {
                         submitButton.disabled = false;
