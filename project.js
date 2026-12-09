@@ -1,30 +1,40 @@
 const signinForm = document.getElementById("signin-form");
 
 if (signinForm) {
-    signinForm.addEventListener("submit", function(event) {
+    signinForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value.trim();
         const loginMessage = document.getElementById("login-message");
 
-        if (email && password) {
+        const submit = signinForm.querySelector('[type="submit"]');
+        if (submit) submit.disabled = true;
+        try {
+            const services = await window.firebaseReady;
+            await services.authSdk.signInWithEmailAndPassword(services.auth, email, password);
             if (loginMessage) {
                 loginMessage.textContent = "Signed in successfully.";
                 loginMessage.classList.remove("is-error");
                 loginMessage.classList.add("is-success");
             }
-            window.setTimeout(function() {
-                window.location.href = "shopping.html";
-            }, 1200);
-        }
+            window.setTimeout(function() { window.location.href = "shopping.html"; }, 500);
+        } catch (error) {
+            if (loginMessage) {
+                loginMessage.textContent = error.code === "auth/invalid-credential"
+                    ? "Email or password is incorrect."
+                    : "Sign in failed. Check your details and try again.";
+                loginMessage.classList.remove("is-success");
+                loginMessage.classList.add("is-error");
+            }
+        } finally { if (submit) submit.disabled = false; }
     });
 }
 
 const signupForm = document.getElementById("signup-form");
 
 if (signupForm) {
-    signupForm.addEventListener("submit", function(event) {
+    signupForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const password = document.getElementById("signup-password").value;
@@ -40,9 +50,30 @@ if (signupForm) {
             return;
         }
 
-        signupMessage.textContent = "Account created successfully.";
-        signupMessage.classList.remove("is-error");
-        signupMessage.classList.add("is-success");
+        const submit = signupForm.querySelector('[type="submit"]');
+        if (submit) submit.disabled = true;
+        try {
+            const services = await window.firebaseReady;
+            const credential = await services.authSdk.createUserWithEmailAndPassword(
+                services.auth, document.getElementById("signup-email").value.trim(), password);
+            await services.authSdk.updateProfile(credential.user, {
+                displayName: document.getElementById("signup-fullname").value.trim()
+            });
+            signupMessage.textContent = "Account created successfully.";
+            signupMessage.classList.remove("is-error");
+            signupMessage.classList.add("is-success");
+            window.setTimeout(function() { window.location.href = "shopping.html"; }, 500);
+        } catch (error) {
+            const messages = {
+                "auth/email-already-in-use": "An account already uses that email. Please sign in.",
+                "auth/weak-password": "Choose a password with at least 6 characters.",
+                "auth/invalid-email": "Enter a valid email address.",
+                "auth/operation-not-allowed": "Email and password sign-up is not enabled for this Firebase project."
+            };
+            signupMessage.textContent = messages[error.code] || "Account creation failed. Check your connection and try again.";
+            signupMessage.classList.remove("is-success");
+            signupMessage.classList.add("is-error");
+        } finally { if (submit) submit.disabled = false; }
     });
 }
 
@@ -189,6 +220,8 @@ if (signinSection && signinContainer && shoppingIntro && shoppingVisual) {
             link.setAttribute("aria-current", "page");
         });
     });
+
+    if (window.location.hash === "#signin") openSignin(true);
 }
 
 const shopLink = document.getElementById("shop-link");
@@ -751,8 +784,17 @@ function formatPrice(price) {
 }
 
 function getProductPrice(product) {
-    return Number(product.dataset.price.replace(/[^\d]/g, ""));
+    const priceText = (product.dataset.price || "").trim();
+    const amount = Number(priceText.replace(/[^\d.]/g, ""));
+    const multiplier = /m/i.test(priceText) ? 1000000 : /k/i.test(priceText) ? 1000 : 1;
+    return Math.round(amount * multiplier);
 }
+
+// Keep the catalogue display in sync with the numeric price used for cart totals.
+document.querySelectorAll(".product-card").forEach(function(product) {
+    const priceElement = product.querySelector(".product-price");
+    if (priceElement) priceElement.textContent = formatPrice(getProductPrice(product));
+});
 
 
 // ==================================

@@ -25,7 +25,7 @@
     <a href="admin.html">Products</a>
     <a href="admin.html">Orders</a>
     <a href="admin.html">Customers</a>
-    <a href="messages.html" class="active">Messages 💬</a>
+    <a href="messages.html" class="active">Messages <span id="messages-unread-badge" class="messages-unread-badge" hidden>0</span></a>
     <a href="#" onclick="return false;">Settings</a>
 </nav>
 
@@ -55,6 +55,7 @@
                     placeholder="Search customer messages..."
                 >
 
+                <div class="messages-workspace">
                 <div id="conversation-items">
 
                     <!-- Customer conversations will appear here -->
@@ -65,6 +66,13 @@
                         <p>Messages from your customers will appear here.</p>
                     </div>
 
+                </div>
+                <section class="admin-chat" aria-label="Selected conversation">
+                    <header class="admin-chat-header"><div><h2 id="admin-chat-customer">Choose a conversation</h2><p id="admin-chat-account"></p></div></header>
+                    <div id="admin-chat-messages" class="admin-chat-messages"><p>Select a customer conversation to read and reply.</p></div>
+                    <form id="admin-chat-form" class="admin-chat-form" hidden><input id="admin-chat-input" maxlength="2000" aria-label="Reply" placeholder="Write a reply…" required><button type="submit">Send</button></form>
+                    <p id="admin-chat-status" role="status"></p>
+                </section>
                 </div>
 
             </section>

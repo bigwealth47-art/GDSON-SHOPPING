@@ -1,0 +1,161 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isApprovedAdmin() {
+      return request.auth != null
+        && request.auth.uid == "XL5A65h9L2Z1JXIypUeKPYyO01X2";
+    }
+
+    // Storefront product information is public; only the approved admin UID
+    // can create, edit, or delete product records.
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isApprovedAdmin();
+    }
+
+    // Full order records contain customer contact and delivery information.
+    // Only the approved admin can list or read them after sign-in.
+    match /orders/{orderId} {
+      allow get, list: if isApprovedAdmin();
+      allow create: if isApprovedAdmin() || (
+        request.resource.data.keys().hasOnly([
+          "orderID", "date", "customer", "customerName", "customerEmail",
+          "deliveryAddress", "items", "total", "paymentMethod",
+          "paymentStatus", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "orderID", "date", "customer", "customerName", "customerEmail",
+          "deliveryAddress", "items", "total", "paymentMethod",
+          "paymentStatus", "status"
+        ])
+        && request.resource.data.orderID == orderId
+        && request.resource.data.status == "Pending"
+        && request.resource.data.paymentStatus == "Pending verification"
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 120
+        && request.resource.data.customer == request.resource.data.customerName
+        && request.resource.data.customerEmail is string
+        && request.resource.data.customerEmail.size() <= 254
+        && request.resource.data.deliveryAddress is map
+        && request.resource.data.deliveryAddress.keys().hasOnly(["street", "state", "city", "phone"])
+        && request.resource.data.deliveryAddress.keys().hasAll(["street", "state", "city", "phone"])
+        && request.resource.data.deliveryAddress.street is string
+        && request.resource.data.deliveryAddress.street.size() > 0
+        && request.resource.data.deliveryAddress.street.size() <= 300
+        && request.resource.data.deliveryAddress.state is string
+        && request.resource.data.deliveryAddress.city is string
+        && request.resource.data.deliveryAddress.phone is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 30
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.total <= 100000000
+        && request.resource.data.date is string
+        && request.resource.data.paymentMethod is string
+        && request.resource.data.paymentMethod in ["Bank Transfer", "Gift Card"]
+      );
+      allow update: if isApprovedAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status", "updatedAt"])
+        && request.resource.data.status in [
+          "Pending", "Processing", "Shipped", "Delivered", "Cancelled"
+        ];
+      allow delete: if false;
+    }
+
+    // A tracking record contains only a status and its random order ID.
+    // Status records contain no customer details. Customers can fetch one by
+    // their random order ID; collection listing and all customer writes deny.
+    match /orderStatus/{orderId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isApprovedAdmin() || (
+        request.resource.data.keys().hasOnly(["orderID", "status", "updatedAt"])
+        && request.resource.data.orderID == orderId
+        && request.resource.data.status == "Pending"
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.orderID == orderId
+      );
+      allow update: if isApprovedAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["orderID", "status", "updatedAt"])
+        && request.resource.data.orderID == orderId
+        && request.resource.data.status in [
+          "Pending", "Processing", "Shipped", "Delivered", "Cancelled"
+        ];
+      allow delete: if false;
+    }
+
+    // Support conversations are keyed by Firebase Auth UID. Only that
+    // customer and the approved admin can read a conversation or its messages.
+    match /supportConversations/{customerUid} {
+      function isConversationOwner() {
+        return request.auth != null && request.auth.uid == customerUid;
+      }
+      allow get: if isConversationOwner() || isApprovedAdmin();
+      allow list: if isApprovedAdmin();
+      allow create: if isConversationOwner()
+        && request.resource.data.keys().hasOnly([
+          "uid", "name", "email", "updatedAt", "lastMessage", "lastSender",
+          "unreadForAdmin", "unreadForCustomer"
+        ])
+        && request.resource.data.uid == customerUid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254;
+      allow update: if isApprovedAdmin() || (isConversationOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "uid", "name", "email", "updatedAt", "lastMessage", "lastSender",
+          "unreadForAdmin", "unreadForCustomer"
+        ])
+        && request.resource.data.uid == customerUid
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && (!('unreadForAdmin' in request.resource.data)
+          || request.resource.data.unreadForAdmin == resource.data.get('unreadForAdmin', 0)
+          || request.resource.data.unreadForAdmin == resource.data.get('unreadForAdmin', 0) + 1)
+        && (!('unreadForCustomer' in request.resource.data)
+          || request.resource.data.unreadForCustomer == 0));
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function parentOwner() {
+          return request.auth != null && request.auth.uid == customerUid;
+        }
+        allow read: if parentOwner() || isApprovedAdmin();
+        allow create: if (parentOwner()
+          && request.resource.data.keys().hasOnly([
+            "text", "senderUid", "senderRole", "createdAt", "delivered",
+            "customerRead", "adminRead"
+          ])
+          && request.resource.data.senderUid == customerUid
+          && request.resource.data.senderRole == "customer"
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000)
+          || (isApprovedAdmin()
+          && request.resource.data.keys().hasOnly([
+            "text", "senderUid", "senderRole", "createdAt", "delivered",
+            "customerRead", "adminRead"
+          ])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderRole == "admin"
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000);
+        allow update: if (parentOwner()
+          && resource.data.senderRole == "admin"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["customerRead", "customerReadAt"])
+          && request.resource.data.customerRead == true)
+          || (isApprovedAdmin()
+          && resource.data.senderRole == "customer"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["adminRead", "adminReadAt"])
+          && request.resource.data.adminRead == true);
+        allow delete: if false;
+      }
+    }
+  }
+}

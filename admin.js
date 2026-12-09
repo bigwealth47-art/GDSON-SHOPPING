@@ -659,6 +659,18 @@ if (forgotPasswordButton) {
 
         if (adminAuthGate) adminAuthGate.hidden = true;
         document.documentElement.classList.remove("admin-auth-pending");
+
+        const messagesBadge = document.getElementById("messages-unread-badge");
+        const conversations = firebaseServices.firestoreSdk.collection(firebaseServices.db, "supportConversations");
+        firebaseServices.firestoreSdk.onSnapshot(conversations, function(snapshot) {
+            const unread = snapshot.docs.reduce(function(total, item) {
+                return total + (Number(item.data().unreadForAdmin) || 0);
+            }, 0);
+            if (messagesBadge) {
+                messagesBadge.hidden = unread === 0;
+                messagesBadge.textContent = unread > 99 ? "99+" : String(unread);
+            }
+        }, function(error) { console.warn("Unread support count unavailable:", error); });
     } catch (error) {
         console.error("Firebase admin sign-in could not start:", error);
         if (adminAuthGate) adminAuthGate.hidden = false;
