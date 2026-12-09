@@ -133,7 +133,10 @@
                 <input type="email" id="email" placeholder="Enter your email" required>
 
                 <label for="password">Password</label>
-                <input type="password" id="password" placeholder="Enter your password" required>
+                <div class="password-field">
+                    <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <button type="button" class="password-visibility-toggle" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
 
                 <button type="submit">Sign In</button>
             </form>
@@ -156,10 +159,16 @@
                 <input type="email" id="signup-email" placeholder="Enter your email" required>
 
                 <label for="signup-password">Password</label>
-                <input type="password" id="signup-password" placeholder="Create a password" required>
+                <div class="password-field">
+                    <input type="password" id="signup-password" placeholder="Create a password" autocomplete="new-password" required>
+                    <button type="button" class="password-visibility-toggle" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
 
                 <label for="confirm-password">Confirm Password</label>
-                <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                <div class="password-field">
+                    <input type="password" id="confirm-password" placeholder="Confirm your password" autocomplete="new-password" required>
+                    <button type="button" class="password-visibility-toggle" aria-controls="confirm-password" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
 
                 <button type="submit">Create Account</button>
             </form>
@@ -201,6 +210,18 @@
     <script src="firebase-products.js" defer></script>
     <script src="project.js" defer></script>
     <script src="firebase-chat.js" defer></script>
+    <script>
+        document.querySelectorAll(".password-visibility-toggle").forEach(function(toggle) {
+            toggle.addEventListener("click", function() {
+                const password = document.getElementById(toggle.getAttribute("aria-controls"));
+                const showing = password.type === "password";
+                password.type = showing ? "text" : "password";
+                toggle.textContent = showing ? "Hide" : "Show";
+                toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+                toggle.setAttribute("aria-pressed", String(showing));
+            });
+        });
+    </script>
 </body>
 </html>
 
