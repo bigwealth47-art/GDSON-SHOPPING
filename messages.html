@@ -7,6 +7,15 @@
 
     <title>Customer Messages | GDSON-SHOPPING</title>
 
+    <script>
+        try {
+            const savedMessagesTheme = localStorage.getItem("gdson-theme");
+            document.documentElement.dataset.theme = savedMessagesTheme === "light" ? "light" : "dark";
+        } catch (_) {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
+
     <link rel="stylesheet" href="project.css">
 </head>
 
@@ -36,8 +45,14 @@
         <main class="messages-main">
 
             <div class="messages-header">
-                <h1>Customer Messages</h1>
-                <p>View and manage messages received from your customers.</p>
+                <div class="messages-header-row">
+                    <div>
+                        <h1>Customer Messages</h1>
+                        <p>View and manage messages received from your customers.</p>
+                    </div>
+                    <button type="button" id="messages-theme-toggle" class="messages-theme-toggle"
+                            aria-label="Switch to light mode" aria-pressed="false">Use Light Mode</button>
+                </div>
             </div>
 
 

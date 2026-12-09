@@ -1,4 +1,24 @@
 document.addEventListener("DOMContentLoaded", async function() {
+    const themeToggle = document.getElementById("messages-theme-toggle");
+    function applyMessagesTheme(theme) {
+        const selected = theme === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = selected;
+        if (themeToggle) {
+            const useLight = selected === "dark";
+            themeToggle.textContent = useLight ? "Use Light Mode" : "Use Dark Mode";
+            themeToggle.setAttribute("aria-label", "Switch to " + (useLight ? "light" : "dark") + " mode");
+            themeToggle.setAttribute("aria-pressed", String(selected === "light"));
+        }
+    }
+    let savedTheme = "dark";
+    try { savedTheme = localStorage.getItem("gdson-theme") === "light" ? "light" : "dark"; } catch (_) {}
+    applyMessagesTheme(savedTheme);
+    if (themeToggle) themeToggle.addEventListener("click", function() {
+        const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        applyMessagesTheme(nextTheme);
+        try { localStorage.setItem("gdson-theme", nextTheme); } catch (_) {}
+    });
+
     const items = document.getElementById("conversation-items");
     const messageList = document.getElementById("admin-chat-messages");
     const replyForm = document.getElementById("admin-chat-form");
@@ -7,6 +27,9 @@ document.addEventListener("DOMContentLoaded", async function() {
     let services, conversations = [], activeId = "", stopConversation, stopMessages;
     const fs = function() { return services.firestoreSdk; };
     function setStatus(text) { status.textContent = text || ""; }
+    function messageText(data) {
+        return String(data.text || data.message || data.messageText || data.content || data.body || "");
+    }
     function showConversations() {
         const query = (search.value || "").trim().toLowerCase();
         const matching = conversations.filter(function(data) {
@@ -39,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             const data = docSnap.data();
             const row = document.createElement("div"); row.className = "admin-message-row " + (data.senderRole === "admin" ? "from-admin" : "from-customer");
             const bubble = document.createElement("article"); bubble.className = "admin-message-bubble";
-            const body = document.createElement("p"); body.textContent = data.text || "";
+            const body = document.createElement("p"); body.textContent = messageText(data);
             const meta = document.createElement("small"); meta.textContent = data.senderRole === "admin" ? "You" : (data.senderRole === "customer" ? "Customer" : "Support");
             bubble.append(body, meta); row.appendChild(bubble); messageList.appendChild(row);
         });
@@ -79,7 +102,12 @@ document.addEventListener("DOMContentLoaded", async function() {
                 transaction.set(ref, { lastMessage: text, lastSender: "admin", updatedAt: fs().serverTimestamp(), unreadForCustomer: (Number(data.unreadForCustomer) || 0) + 1 }, { merge: true });
             });
             document.getElementById("admin-chat-input").value = ""; setStatus("");
-        } catch (error) { console.error("Admin reply failed:", error); setStatus("Reply not sent. Check your connection and try again."); }
+        } catch (error) {
+            console.error("Admin reply failed:", error.code, error);
+            setStatus(error.code === "permission-denied"
+                ? "Firebase denied the reply. Check that the published rules allow admin replies."
+                : "Reply not sent (" + (error.code || "unknown error") + "). Check the connection and try again.");
+        }
         finally { button.disabled = false; }
     });
     try {
