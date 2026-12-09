@@ -1,3 +1,17 @@
+document.addEventListener("click", function(event) {
+    const toggle = event.target.closest(".password-visibility-toggle");
+    if (!toggle) return;
+
+    const password = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!password) return;
+
+    const showing = password.type === "password";
+    password.type = showing ? "text" : "password";
+    toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+    toggle.setAttribute("aria-pressed", String(showing));
+    toggle.classList.toggle("is-visible", showing);
+});
+
 const signinForm = document.getElementById("signin-form");
 
 if (signinForm) {
