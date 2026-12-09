@@ -135,7 +135,9 @@
                 <label for="password">Password</label>
                 <div class="password-field">
                     <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
-                    <button type="button" class="password-visibility-toggle" aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+                    <button type="button" class="password-visibility-toggle" aria-controls="password" aria-label="Show password" aria-pressed="false">
+                        <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
 
                 <button type="submit">Sign In</button>
@@ -161,13 +163,17 @@
                 <label for="signup-password">Password</label>
                 <div class="password-field">
                     <input type="password" id="signup-password" placeholder="Create a password" autocomplete="new-password" required>
-                    <button type="button" class="password-visibility-toggle" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+                    <button type="button" class="password-visibility-toggle" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">
+                        <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
 
                 <label for="confirm-password">Confirm Password</label>
                 <div class="password-field">
                     <input type="password" id="confirm-password" placeholder="Confirm your password" autocomplete="new-password" required>
-                    <button type="button" class="password-visibility-toggle" aria-controls="confirm-password" aria-label="Show password" aria-pressed="false">Show</button>
+                    <button type="button" class="password-visibility-toggle" aria-controls="confirm-password" aria-label="Show password" aria-pressed="false">
+                        <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
 
                 <button type="submit">Create Account</button>
@@ -216,9 +222,9 @@
                 const password = document.getElementById(toggle.getAttribute("aria-controls"));
                 const showing = password.type === "password";
                 password.type = showing ? "text" : "password";
-                toggle.textContent = showing ? "Hide" : "Show";
                 toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
                 toggle.setAttribute("aria-pressed", String(showing));
+                toggle.classList.toggle("is-visible", showing);
             });
         });
     </script>
