@@ -592,6 +592,74 @@ body {
     outline: none;
 }
 
+.signin-form .password-field {
+    position: relative;
+    display: block;
+    width: 100%;
+    align-self: stretch;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.signin-form .password-field input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding-right: 48px;
+}
+
+.signin-form .password-visibility-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid !important;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    transform: translateY(-50%);
+    border: 0 !important;
+    border-radius: 5px;
+    background: transparent !important;
+    color: #333 !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    place-items: center;
+    font-size: 0 !important;
+    line-height: 1;
+}
+
+.signin-form .password-visibility-toggle:hover {
+    background: transparent !important;
+}
+
+.password-eye-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.password-visibility-toggle.is-visible::after {
+    position: absolute;
+    top: 16px;
+    left: 5px;
+    width: 25px;
+    border-top: 2px solid currentColor;
+    content: "";
+    transform: rotate(-45deg);
+    pointer-events: none;
+}
+
+.signin-form .password-visibility-toggle:focus-visible {
+    outline: 3px solid #e83e8c;
+    outline-offset: 2px;
+}
+
 .signin-form input:focus {
     border-color: #222;
 }
