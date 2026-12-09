@@ -19,12 +19,32 @@
     let services, user, conversationId, stopMessages, conversationRef;
 
     function statusText(text) { status.textContent = text || ""; }
+    function messageText(data) {
+        return String(data.text || data.message || data.messageText || data.content || data.body || "");
+    }
+    function friendlyChatError(error) {
+        console.error("Support chat error:", error && error.code, error);
+        const code = error && error.code || "";
+        if (code === "permission-denied") return "Firebase denied this chat action. Refresh the page and confirm the latest support chat rules are published.";
+        if (code === "unauthenticated") return "Your sign-in expired. Sign in again, then retry your message.";
+        if (code === "unavailable" || code === "auth/network-request-failed") return "Could not reach Firebase. Check your connection and try again.";
+        if (code === "failed-precondition") return "Firestore is not ready for chat. Check that the Firestore database is enabled.";
+        return "Chat error (" + (code || "unknown") + "). Check the browser console for details.";
+    }
     function identity() {
         return { uid: user.uid, name: user.displayName || "Customer", email: user.email || "" };
     }
     function timeLabel(value) {
         const date = value && typeof value.toDate === "function" ? value.toDate() : new Date();
         return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    function appendLocalMessage(text, label) {
+        const row = document.createElement("div"); row.className = "gdson-chat-row is-customer gdson-chat-local-message";
+        const bubble = document.createElement("div"); bubble.className = "gdson-chat-bubble";
+        const body = document.createElement("p"); body.textContent = text;
+        const meta = document.createElement("small"); meta.textContent = label;
+        bubble.append(body, meta); row.appendChild(bubble); list.appendChild(row); list.scrollTop = list.scrollHeight;
+        return meta;
     }
     function markSeen(snapshot) {
         if (!user || !conversationRef || !snapshot || snapshot.empty) return;
@@ -48,7 +68,7 @@
             const message = item.data();
             const row = document.createElement("div"); row.className = "gdson-chat-row " + (message.senderRole === "customer" ? "is-customer" : "is-admin");
             const bubble = document.createElement("div"); bubble.className = "gdson-chat-bubble";
-            const body = document.createElement("p"); body.textContent = message.text || "";
+            const body = document.createElement("p"); body.textContent = messageText(message);
             const meta = document.createElement("small");
             meta.textContent = timeLabel(message.createdAt) + (message.senderRole === "customer" ? (message.adminRead ? "  ✓✓ Seen" : "  ✓ Delivered") : "");
             bubble.append(body, meta); row.appendChild(bubble); list.appendChild(row);
@@ -82,9 +102,13 @@
         panel.hidden = !panel.hidden;
         launcher.setAttribute("aria-expanded", String(!panel.hidden));
         if (!panel.hidden) {
-            if (!services) services = await window.firebaseReady;
-            if (user) await connectChat(); else await connectChat();
-            input.focus();
+            try {
+                if (!services) services = await window.firebaseReady;
+                await connectChat();
+                input.focus();
+            } catch (error) {
+                statusText(friendlyChatError(error));
+            }
         }
     });
     close.addEventListener("click", function() { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); });
@@ -92,6 +116,7 @@
         event.preventDefault();
         const text = input.value.trim(); if (!text || !user) return;
         const send = form.querySelector("button"); send.disabled = true;
+        const pendingMeta = appendLocalMessage(text, "Sending…");
         try {
             if (!services) services = await window.firebaseReady;
             if (!conversationRef) await connectChat();
@@ -104,7 +129,12 @@
                 transaction.set(conversationRef, { ...identity(), lastMessage: text, lastSender: "customer", updatedAt: fs.serverTimestamp(), unreadForAdmin: (Number(data.unreadForAdmin) || 0) + 1 }, { merge: true });
             });
             input.value = ""; statusText("");
-        } catch (error) { console.error("Could not send support message:", error); statusText("Message not sent. Check your connection and try again."); }
+            pendingMeta.textContent = "✓ Delivered";
+        } catch (error) {
+            pendingMeta.textContent = "Not sent";
+            pendingMeta.closest(".gdson-chat-bubble").classList.add("is-failed");
+            statusText("Message not sent. " + friendlyChatError(error));
+        }
         finally { send.disabled = false; }
     });
     window.firebaseReady.then(function(value) {
