@@ -4843,9 +4843,9 @@ body.shopping-page #checkout-button:focus-visible {
 .project-page .site-theme-toggle { color: var(--landing-ivory); }
 
 .project-page .signin-section { gap: 24px; padding: 28px clamp(18px, 5vw, 72px) 52px; background: var(--landing-ivory); }
-.project-page .shopping-intro { min-height: 500px; border-radius: 22px; background: var(--landing-green); box-shadow: 0 20px 50px rgba(23,61,50,.19); }
+.project-page .shopping-intro { min-height: 440px; border-radius: 22px; background: var(--landing-green); box-shadow: 0 20px 50px rgba(23,61,50,.19); }
 .project-page .shopping-intro::before { background-image: linear-gradient(90deg, rgba(15,43,35,.88), rgba(23,61,50,.58) 55%, rgba(23,61,50,.12)), var(--hero-image, url("images/bckimg/bck1.jpeg")); background-position: center; }
-.project-page .shopping-intro h1 { max-width: 780px; margin-bottom: 18px; color: #fff; font-size: clamp(44px, 7.3vw, 82px); font-weight: 750; letter-spacing: -.045em; line-height: 1.03; }
+.project-page .shopping-intro h1 { max-width: 780px; margin-bottom: 18px; color: #fff; font-size: clamp(40px, 5.2vw, 64px); font-weight: 750; letter-spacing: -.045em; line-height: 1.06; }
 .project-page .shopping-intro > p { color: rgba(255,255,255,.9); line-height: 1.7; }
 .project-page .hero-background-button { border-color: rgba(255,255,255,.7); background: rgba(23,61,50,.74); }
 .project-page .hero-background-button:hover,.project-page .hero-background-button:focus-visible { background: var(--landing-gold); color: var(--landing-green); }
