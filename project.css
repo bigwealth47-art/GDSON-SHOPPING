@@ -4786,6 +4786,13 @@ body.shopping-page #checkout-button:focus-visible {
     body.shopping-page .shopping-nav { justify-content:space-between; }
 }
 
+@media (max-width:600px) {
+    .shopping-page .product-container,
+    .shopping-page #appliances .product-container,
+    .shopping-page #electronics .product-container,
+    .shopping-page .fashion-featured-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+}
+
 @media (prefers-reduced-motion:reduce) {
     body.shopping-page .shopping-nav a,
     body.shopping-page .cart a,
