@@ -1814,8 +1814,20 @@ html[data-theme="dark"] .stat-card:nth-child(4) { --stat-wash: #222b3c; }
     .admin-section-heading { align-items: stretch; flex-direction: column; }
     .admin-section-heading button { width: 100%; }
     #admin-product-list { grid-template-columns: minmax(0,1fr); }
-    .admin-product-actions { flex-wrap: wrap; }
-    .admin-product-actions button { flex: 1 1 125px; }
+    .admin-product-actions {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .admin-product-actions button {
+        flex: 1 1 0;
+        width: auto;
+        min-height: 36px;
+        padding: 7px 5px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+    .admin-product-actions .delete-product-btn { margin-top: 0; }
     .chart-card { min-height: 260px; padding: 15px; }
     .chart-card canvas { min-height: 205px; }
     .chart-container { height: 280px; min-height: 260px; }

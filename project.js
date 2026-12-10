@@ -1404,16 +1404,76 @@ const orderNotificationsView = document.getElementById("order-notifications-view
 const orderTrackingView = document.getElementById("order-tracking-view");
 const backToShoppingButton = document.getElementById("back-to-shopping");
 const backToNotificationsButton = document.getElementById("back-to-notifications");
+const orderNotificationReadStorageKey = "gdsonOrderNotificationReadIds";
 
-function renderOrderNotifications() {
-    if (!orderNotificationList) return;
-    let orders = [];
+function getSavedOrderNotifications() {
     try {
         const stored = JSON.parse(localStorage.getItem("gdsonOrders") || "[]");
-        if (Array.isArray(stored)) orders = stored;
+        return Array.isArray(stored) ? stored.filter(function(order) { return order && order.orderID; }) : [];
     } catch (error) {
         console.warn("Could not load saved order notifications:", error);
+        return [];
     }
+}
+
+function getReadOrderNotificationIds(orders) {
+    try {
+        const stored = localStorage.getItem(orderNotificationReadStorageKey);
+        if (stored !== null) {
+            const parsed = JSON.parse(stored);
+            return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+        }
+
+        // Treat orders from before read tracking existed as already viewed.
+        const initialReadIds = orders.map(function(order) { return String(order.orderID); });
+        localStorage.setItem(orderNotificationReadStorageKey, JSON.stringify(initialReadIds));
+        return new Set(initialReadIds);
+    } catch (error) {
+        console.warn("Could not load order notification read state:", error);
+        return new Set(orders.map(function(order) { return String(order.orderID); }));
+    }
+}
+
+function saveReadOrderNotificationIds(readIds) {
+    try {
+        localStorage.setItem(orderNotificationReadStorageKey, JSON.stringify(Array.from(readIds)));
+    } catch (error) {
+        console.warn("Could not save order notification read state:", error);
+    }
+}
+
+function updateOrderNotificationBadge() {
+    if (!orderNotificationBadge) return;
+    const orders = getSavedOrderNotifications();
+    const readIds = getReadOrderNotificationIds(orders);
+    const unreadCount = orders.reduce(function(count, order) {
+        return count + (readIds.has(String(order.orderID)) ? 0 : 1);
+    }, 0);
+    orderNotificationBadge.textContent = String(unreadCount);
+    orderNotificationBadge.hidden = unreadCount === 0;
+}
+
+function markOrderNotificationsRead() {
+    const orders = getSavedOrderNotifications();
+    const readIds = getReadOrderNotificationIds(orders);
+    orders.forEach(function(order) { readIds.add(String(order.orderID)); });
+    saveReadOrderNotificationIds(readIds);
+    updateOrderNotificationBadge();
+}
+
+function markOrderNotificationUnread(orderId) {
+    if (!orderId) return;
+    const orders = getSavedOrderNotifications();
+    const readIds = getReadOrderNotificationIds(orders);
+    readIds.delete(String(orderId));
+    saveReadOrderNotificationIds(readIds);
+    updateOrderNotificationBadge();
+}
+
+function renderOrderNotifications() {
+    updateOrderNotificationBadge();
+    if (!orderNotificationList) return;
+    const orders = getSavedOrderNotifications();
 
     orderNotificationList.replaceChildren();
     if (!orders.length) {
@@ -1466,12 +1526,12 @@ function closeOrderTracking() {
 if (orderNotificationButton && orderTrackingDialog) {
     orderNotificationButton.addEventListener("click", function() {
         renderOrderNotifications();
+        markOrderNotificationsRead();
         orderTrackingDialog.hidden = false;
         document.body.classList.add("order-notifications-open");
         if (orderNotificationsView) orderNotificationsView.hidden = false;
         if (orderTrackingView) orderTrackingView.hidden = true;
         orderNotificationButton.setAttribute("aria-expanded", "true");
-        if (orderNotificationBadge) orderNotificationBadge.hidden = true;
         if (backToShoppingButton) backToShoppingButton.focus();
     });
 }
@@ -1489,6 +1549,12 @@ if (backToNotificationsButton) backToNotificationsButton.addEventListener("click
     renderOrderNotifications();
 });
 renderOrderNotifications();
+
+window.addEventListener("storage", function(event) {
+    if (event.key === "gdsonOrders" || event.key === orderNotificationReadStorageKey) {
+        renderOrderNotifications();
+    }
+});
 
 if (checkoutButton && checkoutSection && closeCheckout && paymentBack && paymentOptions &&
     customerInfoStep && paymentMethodStep && customerNameInput && customerEmailInput &&
@@ -1667,8 +1733,8 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
         const deliveryStatus = document.getElementById("payment-success-delivery-status");
         if (deliveryStatus) watchCustomerOrderStatus(order.orderID, deliveryStatus);
         if (orderTrackingInput) orderTrackingInput.value = order.orderID;
+        markOrderNotificationUnread(order.orderID);
         renderOrderNotifications();
-        if (orderNotificationBadge) orderNotificationBadge.hidden = false;
         paymentSuccessTotal.textContent = formatPrice(order.total);
         paymentSuccessItems.replaceChildren();
 
