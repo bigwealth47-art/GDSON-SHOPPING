@@ -2,6 +2,20 @@
 // ADMIN DASHBOARD FUNCTIONS
 // ==================================
 
+document.addEventListener("click", function(event) {
+    const toggle = event.target.closest(".admin-password-toggle");
+    if (!toggle) return;
+
+    const password = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!password) return;
+
+    const showing = password.type === "password";
+    password.type = showing ? "text" : "password";
+    toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+    toggle.setAttribute("aria-pressed", String(showing));
+    toggle.classList.toggle("is-visible", showing);
+});
+
 let adminProducts = [];
 let adminProductCategoryFilter = "all";
 
@@ -1378,6 +1392,9 @@ function updateCustomerAndSalesStats() {
         }, 0);
         salesTotal.textContent = "₦" + total.toLocaleString();
     }
+    if (typeof updateAdminCharts === "function") {
+    updateAdminCharts(orders);
+}
 }
 
 function renderAdminCustomers() {

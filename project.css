@@ -2362,11 +2362,11 @@ body {
 /* Order alerts and tracking stay separate from the cart and adapt to the selected theme. */
 .order-notification-wrap { position: relative; flex: 0 0 auto; }
 .order-notification-button {
-    position: relative; display: grid; width: 42px; height: 42px; padding: 9px; place-items: center;
-    border: 1px solid rgba(255,255,255,.48); border-radius: 50%; background: rgba(255,255,255,.12);
-    color: #fff; cursor: pointer;
+    position: relative; display: grid; box-sizing: border-box; flex: 0 0 42px; width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 9px; place-items: center;
+    -webkit-appearance: none; appearance: none; border: 1px solid rgba(255,255,255,.55); border-radius: 50% !important; background: rgba(255,255,255,.12) !important;
+    color: #fff !important; cursor: pointer; line-height: 1;
 }
-.order-notification-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.order-notification-button svg { display: block; width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .order-notification-button:hover,.order-notification-button:focus-visible { background: #d83278; outline-offset: 3px; }
 .order-notification-badge { position: absolute; top: -5px; right: -5px; display: grid; min-width: 19px; height: 19px; padding: 0 4px; place-items: center; border-radius: 999px; background: #e83e8c; color: #fff; font-size: 11px; font-weight: 800; }
 .order-notifications-page[hidden],.order-tracking-view[hidden] { display: none !important; }

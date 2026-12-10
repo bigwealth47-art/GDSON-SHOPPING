@@ -29,7 +29,12 @@
                 <label for="admin-auth-email">Email address</label>
                 <input id="admin-auth-email" name="email" type="email" autocomplete="username" required>
                 <label for="admin-auth-password">Password</label>
-                <input id="admin-auth-password" name="password" type="password" autocomplete="current-password" required>
+                <div class="admin-password-field">
+                    <input id="admin-auth-password" name="password" type="password" autocomplete="current-password" required>
+                    <button type="button" class="admin-password-toggle" aria-controls="admin-auth-password" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
                 <button type="button" id="admin-forgot-password">
                   Forgot Password?
                 </button>
@@ -110,6 +115,28 @@
                 </div>
 
             </section>
+
+
+            <!-- DASHBOARD CHARTS -->
+<section class="admin-section">
+
+    <h2>Sales Analytics</h2>
+
+    <div class="admin-charts">
+
+        <div class="chart-card">
+            <h3>Monthly Sales</h3>
+            <canvas id="monthly-sales-chart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Orders Overview</h3>
+            <canvas id="orders-chart"></canvas>
+        </div>
+
+    </div>
+
+</section>
 
 
             <!-- PRODUCT MANAGEMENT -->
@@ -381,6 +408,7 @@
     <script src="firebase-orders.js"></script>
     <!-- ADMIN JAVASCRIPT -->
     <script src="admin.js"></script>
+    <script src="admin-charts.js"></script>
 
 </body>
 </html>
