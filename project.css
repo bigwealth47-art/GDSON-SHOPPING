@@ -4327,6 +4327,80 @@ html[data-theme="dark"] .gdson-chat-messages { background:#28202a !important; }
 html[data-theme="dark"] .gdson-chat-row.is-admin .gdson-chat-bubble { background:#fff !important; color:#21151c !important; }
 html[data-theme="dark"] .gdson-chat-row.is-customer .gdson-chat-bubble { background:#bd2167 !important; color:#fff !important; }
 
+/* Premium notification and order tracking colours. */
+html[data-theme="light"] .order-notifications-page {
+    background:#F5F0E6;
+    color:#173D32;
+}
+html[data-theme="light"] .order-notifications-header {
+    border-color:#E9DFC9;
+    background:#173D32;
+    color:#F5F0E6;
+}
+html[data-theme="light"] .order-notifications-header h1 { color:#F5F0E6; }
+html[data-theme="light"] .order-page-back {
+    border-color:#C5A46D;
+    background:#F5F0E6;
+    color:#173D32;
+}
+html[data-theme="light"] .order-page-back:hover { background:#E9DFC9; }
+html[data-theme="light"] .order-notification-item,
+html[data-theme="light"] .order-notification-empty,
+html[data-theme="light"] .order-tracking-card {
+    border-color:#E9DFC9;
+    background:#fff;
+    color:#173D32;
+}
+html[data-theme="light"] .order-notification-item small,
+html[data-theme="light"] .order-notification-empty,
+html[data-theme="light"] .order-tracking-card > p { color:#5e6c63; }
+.order-track-action {
+    border:1px solid #173D32;
+    background:#173D32;
+    color:#fff;
+    transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.order-track-action:hover,
+.order-track-action:focus-visible {
+    border-color:#245b43;
+    background:#245b43;
+    box-shadow:0 4px 12px rgba(23,61,50,.18);
+    transform:translateY(-1px);
+}
+html[data-theme="dark"] .order-notifications-page {
+    background:#151b17;
+    color:#F5F0E6;
+}
+html[data-theme="dark"] .order-notifications-header {
+    border-color:#3b4a40;
+    background:#173D32;
+    color:#F5F0E6;
+}
+html[data-theme="dark"] .order-notifications-header h1 { color:#F5F0E6; }
+html[data-theme="dark"] .order-page-back {
+    border-color:#C5A46D;
+    background:#E9DFC9;
+    color:#173D32;
+}
+html[data-theme="dark"] .order-page-back:hover { background:#F5F0E6; }
+html[data-theme="dark"] .order-notification-item,
+html[data-theme="dark"] .order-notification-empty,
+html[data-theme="dark"] .order-tracking-card {
+    border-color:#3b4a40;
+    background:#202923;
+    color:#F5F0E6;
+}
+html[data-theme="dark"] .order-notification-item small,
+html[data-theme="dark"] .order-notification-empty,
+html[data-theme="dark"] .order-tracking-card > p { color:#d1c8b5; }
+html[data-theme="dark"] .order-track-action {
+    border-color:#3d7659;
+    background:#245b43;
+    color:#fff;
+}
+html[data-theme="dark"] .order-track-action:hover,
+html[data-theme="dark"] .order-track-action:focus-visible { border-color:#568969; background:#356b4f; }
+
 /* Premium, restrained product catalogue palette. Existing product markup and JS hooks stay intact. */
 body.shopping-page {
     --catalogue-ink: #24352d;
