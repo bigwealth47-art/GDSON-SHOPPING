@@ -30,6 +30,12 @@
         <span id="cart-count">0</span>
     </a>
 </div>
+<div class="order-notification-wrap">
+    <button type="button" id="order-notification-button" class="order-notification-button" aria-label="Order notifications" aria-expanded="false" aria-controls="order-notifications-page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        <span id="order-notification-badge" class="order-notification-badge" hidden>1</span>
+    </button>
+</div>
 <button type="button" class="site-theme-toggle" id="site-theme-toggle"
         aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
     <span class="theme-toggle-icon" aria-hidden="true">☼</span>
@@ -1145,21 +1151,11 @@
             Proceed to Checkout
         </button>
     </div>
-    <section class="order-tracking" aria-labelledby="order-tracking-title">
-        <h3 id="order-tracking-title">Track an order</h3>
-        <p>Enter the order ID from your confirmation to check its current delivery status.</p>
-        <form id="order-tracking-form" class="order-tracking-form">
-            <label class="visually-hidden" for="order-tracking-id">Order ID</label>
-            <input id="order-tracking-id" name="orderId" type="text" placeholder="GDS-…" autocomplete="off" required>
-            <button type="submit">Check status</button>
-        </form>
-        <p id="order-tracking-status" class="order-tracking-status" role="status" aria-live="polite"></p>
-    </section>
     <!-- PAYMENT NOTIFICATION -->
 <div id="payment-notification" class="payment-notification" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" hidden>
     <div class="payment-success-card">
         <button type="button" id="close-payment-notification" class="close-payment-notification" aria-label="Close order confirmation">&times;</button>
-        <h2 id="payment-success-title"><span class="payment-success-check" aria-hidden="true">✓</span> ORDER SUCCESSFUL!</h2>
+        <h2 id="payment-success-title"><span class="payment-success-check" aria-hidden="true">✓</span> Your order has been placed</h2>
         <p class="payment-success-thanks">Thank you for shopping with<br><strong>GDSON-SHOPPING.</strong></p>
         <p class="payment-success-order-id">Order ID: <strong id="payment-success-order-id"></strong></p>
         <section class="payment-success-order">
@@ -1326,5 +1322,32 @@
 </div>
 
 </section>
+
+<div id="order-notifications-page" class="order-notifications-page" role="dialog" aria-modal="true" aria-labelledby="order-notifications-title" hidden>
+    <header class="order-notifications-header">
+        <button type="button" id="back-to-shopping" class="order-page-back"><span aria-hidden="true">&#8592;</span> Back to shopping</button>
+        <h1 id="order-notifications-title">Notifications</h1>
+    </header>
+    <main class="order-notifications-content">
+        <section id="order-notifications-view" aria-label="Your notifications">
+            <div id="order-notification-list" class="order-notification-list">
+                <p class="order-notification-empty">No notifications yet.</p>
+            </div>
+        </section>
+        <section id="order-tracking-view" class="order-tracking-view" aria-labelledby="order-tracking-title" hidden>
+            <button type="button" id="back-to-notifications" class="order-page-back"><span aria-hidden="true">&#8592;</span> Back to notifications</button>
+            <div class="order-tracking-card">
+                <h2 id="order-tracking-title">Track your order</h2>
+                <p>Enter the order ID from your confirmation to check its current delivery status.</p>
+                <form id="order-tracking-form" class="order-tracking-form">
+                    <label class="visually-hidden" for="order-tracking-id">Order ID</label>
+                    <input id="order-tracking-id" name="orderId" type="text" placeholder="GDS-…" autocomplete="off" required>
+                    <button type="submit">Check status</button>
+                </form>
+                <p id="order-tracking-status" class="order-tracking-status" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+    </main>
+</div>
 </body>
 </html>

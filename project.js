@@ -1396,6 +1396,99 @@ const paymentSuccessItems = document.getElementById("payment-success-items");
 const paymentSuccessTotal = document.getElementById("payment-success-total");
 const transferAmount = document.getElementById("transfer-amount");
 const giftCardAmount = document.getElementById("gift-card-amount");
+const orderNotificationButton = document.getElementById("order-notification-button");
+const orderNotificationBadge = document.getElementById("order-notification-badge");
+const orderNotificationList = document.getElementById("order-notification-list");
+const orderTrackingDialog = document.getElementById("order-notifications-page");
+const orderNotificationsView = document.getElementById("order-notifications-view");
+const orderTrackingView = document.getElementById("order-tracking-view");
+const backToShoppingButton = document.getElementById("back-to-shopping");
+const backToNotificationsButton = document.getElementById("back-to-notifications");
+
+function renderOrderNotifications() {
+    if (!orderNotificationList) return;
+    let orders = [];
+    try {
+        const stored = JSON.parse(localStorage.getItem("gdsonOrders") || "[]");
+        if (Array.isArray(stored)) orders = stored;
+    } catch (error) {
+        console.warn("Could not load saved order notifications:", error);
+    }
+
+    orderNotificationList.replaceChildren();
+    if (!orders.length) {
+        const empty = document.createElement("p");
+        empty.className = "order-notification-empty";
+        empty.textContent = "No notifications yet.";
+        orderNotificationList.appendChild(empty);
+        return;
+    }
+
+    orders.forEach(function(order) {
+        if (!order || !order.orderID) return;
+        const item = document.createElement("article");
+        item.className = "order-notification-item";
+        const message = document.createElement("p");
+        message.textContent = "Your order has been received successfully.";
+        const orderId = document.createElement("small");
+        orderId.textContent = "Order ID: " + order.orderID;
+        const track = document.createElement("button");
+        track.type = "button";
+        track.className = "order-track-action";
+        track.dataset.trackOrder = order.orderID;
+        track.textContent = "Track order";
+        item.append(message, orderId, track);
+        orderNotificationList.appendChild(item);
+    });
+}
+
+function openOrderTracking(orderId) {
+    if (notification) {
+        notification.hidden = true;
+        notification.style.display = "none";
+    }
+    if (orderTrackingDialog) orderTrackingDialog.hidden = false;
+    if (orderNotificationsView) orderNotificationsView.hidden = true;
+    if (orderTrackingView) orderTrackingView.hidden = false;
+    if (orderId && orderTrackingInput) orderTrackingInput.value = orderId;
+    if (orderTrackingInput) orderTrackingInput.focus();
+}
+
+function closeOrderTracking() {
+    if (orderTrackingDialog) orderTrackingDialog.hidden = true;
+    document.body.classList.remove("order-notifications-open");
+    if (orderNotificationButton) {
+        orderNotificationButton.setAttribute("aria-expanded", "false");
+        orderNotificationButton.focus();
+    }
+}
+
+if (orderNotificationButton && orderTrackingDialog) {
+    orderNotificationButton.addEventListener("click", function() {
+        renderOrderNotifications();
+        orderTrackingDialog.hidden = false;
+        document.body.classList.add("order-notifications-open");
+        if (orderNotificationsView) orderNotificationsView.hidden = false;
+        if (orderTrackingView) orderTrackingView.hidden = true;
+        orderNotificationButton.setAttribute("aria-expanded", "true");
+        if (orderNotificationBadge) orderNotificationBadge.hidden = true;
+        if (backToShoppingButton) backToShoppingButton.focus();
+    });
+}
+if (orderNotificationList) {
+    orderNotificationList.addEventListener("click", function(event) {
+        const trackButton = event.target.closest("[data-track-order]");
+        if (trackButton) openOrderTracking(trackButton.dataset.trackOrder);
+    });
+}
+
+if (backToShoppingButton) backToShoppingButton.addEventListener("click", closeOrderTracking);
+if (backToNotificationsButton) backToNotificationsButton.addEventListener("click", function() {
+    if (orderTrackingView) orderTrackingView.hidden = true;
+    if (orderNotificationsView) orderNotificationsView.hidden = false;
+    renderOrderNotifications();
+});
+renderOrderNotifications();
 
 if (checkoutButton && checkoutSection && closeCheckout && paymentBack && paymentOptions &&
     customerInfoStep && paymentMethodStep && customerNameInput && customerEmailInput &&
@@ -1558,6 +1651,10 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
             closeOrderConfirmation();
             return;
         }
+        if (event.key === "Escape" && orderTrackingDialog && !orderTrackingDialog.hidden) {
+            closeOrderTracking();
+            return;
+        }
         if (event.key === "Escape" && checkoutSection.style.display === "flex") {
             closePaymentPopup();
         }
@@ -1570,6 +1667,8 @@ if (checkoutButton && checkoutSection && closeCheckout && paymentBack && payment
         const deliveryStatus = document.getElementById("payment-success-delivery-status");
         if (deliveryStatus) watchCustomerOrderStatus(order.orderID, deliveryStatus);
         if (orderTrackingInput) orderTrackingInput.value = order.orderID;
+        renderOrderNotifications();
+        if (orderNotificationBadge) orderNotificationBadge.hidden = false;
         paymentSuccessTotal.textContent = formatPrice(order.total);
         paymentSuccessItems.replaceChildren();
 
