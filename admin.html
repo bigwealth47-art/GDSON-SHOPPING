@@ -15,7 +15,7 @@
             document.documentElement.dataset.theme = "dark";
         }
     </script>
-    <link rel="stylesheet" href="admin.css?v=20261223-phone-nav-3">
+    <link rel="stylesheet" href="admin.css?v=20261223-add-product-gold-1">
 </head>
 
 <body>
@@ -82,7 +82,13 @@
         <!-- SIDEBAR -->
         <aside class="admin-sidebar">
 
-            <h2>GDSON-SHOPPING</h2>
+            <div class="admin-sidebar-brand">
+                <h2>GDSON-SHOPPING</h2>
+                <button type="button" id="admin-theme-toggle" class="admin-theme-toggle"
+                        aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
+                    <span id="admin-theme-icon" aria-hidden="true">☼</span>
+                </button>
+            </div>
             <p>Admin Panel</p>
 
             <nav>
@@ -116,12 +122,6 @@
                 <div>
                     <h1>Admin Dashboard</h1>
                     <p>Manage your GDSON-SHOPPING store.</p>
-                </div>
-                <div class="admin-header-actions">
-                    <button type="button" id="admin-theme-toggle" class="admin-theme-toggle"
-                            aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
-                        <span id="admin-theme-icon" aria-hidden="true">☼</span>
-                    </button>
                 </div>
             </header>
 
