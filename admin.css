@@ -2381,18 +2381,18 @@ html[data-theme="dark"] .messages-unread-badge { border-color: #D4AF37; backgrou
     color: #17140c !important;
 }
 .admin-sidebar-brand .admin-theme-toggle {
-    border: 1px solid #287a61;
-    background: linear-gradient(135deg, #287a61, #1c604b);
-    color: #fff;
+    border: 1px solid #D4AF37;
+    background: linear-gradient(135deg, #D4AF37, #b58e24);
+    color: #17140c;
 }
 .admin-sidebar-brand .admin-theme-toggle:hover,
 .admin-sidebar-brand .admin-theme-toggle:focus-visible {
-    border-color: #43b77a;
-    background: #287a61;
-    color: #fff;
+    border-color: #F1D27A;
+    background: #F1D27A;
+    color: #17140c;
 }
 html[data-theme="dark"] .admin-sidebar-brand .admin-theme-toggle {
-    border-color: #43b77a;
-    background: linear-gradient(135deg, #287a61, #164b38);
-    color: #fff;
+    border-color: #D4AF37;
+    background: linear-gradient(135deg, #D4AF37, #b58e24);
+    color: #17140c;
 }
