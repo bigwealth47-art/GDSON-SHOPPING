@@ -20,8 +20,30 @@
 
 <body>
 
-    <section id="admin-auth-gate" class="admin-auth-gate" aria-labelledby="admin-auth-title">
-        <div class="admin-auth-card">
+    <section id="admin-auth-gate" class="admin-auth-gate" aria-label="Admin access">
+        <section id="admin-welcome" class="admin-welcome" aria-labelledby="admin-welcome-title">
+            <div class="admin-welcome-layout">
+                <div class="admin-welcome-copy">
+                    <p class="admin-auth-eyebrow">GD SHOPPING · STORE OPERATIONS</p>
+                    <h1 id="admin-welcome-title">GD SHOPPING<br><span>ADMIN PANEL</span></h1>
+                    <p class="admin-welcome-lead">Welcome to the workspace behind a smoother shopping experience.</p>
+                    <p class="admin-welcome-description">GD SHOPPING brings customers quality finds, everyday essentials, and a convenient way to shop. This panel helps keep that experience running by bringing your store’s key operations together.</p>
+                </div>
+                <aside class="admin-welcome-operations" aria-label="Admin panel features">
+                    <h2>Everything in view</h2>
+                    <p>Manage the details that keep your store moving.</p>
+                    <ul class="admin-welcome-highlights">
+                        <li><span aria-hidden="true">01</span> Product catalog</li>
+                        <li><span aria-hidden="true">02</span> Orders and fulfilment</li>
+                        <li><span aria-hidden="true">03</span> Customer support</li>
+                        <li><span aria-hidden="true">04</span> Sales overview</li>
+                    </ul>
+                </aside>
+            </div>
+            <button type="button" id="admin-welcome-signin" class="admin-welcome-signin">Sign in to admin panel <span aria-hidden="true">→</span></button>
+        </section>
+
+        <div id="admin-auth-card" class="admin-auth-card" hidden>
             <p class="admin-auth-eyebrow">GDSON-SHOPPING</p>
             <h1 id="admin-auth-title">Admin sign in</h1>
             <p>Sign in with the administrator email and password you added in Firebase.</p>
@@ -60,6 +82,9 @@
                 <a href="#sales">Sales Reports</a>
                 <a href="shopping.html">Back to Store</a>
                 <a href="messages.html">Messages <span id="messages-unread-badge" class="messages-unread-badge" hidden>0</span></a>
+                <button type="button" id="admin-signout-button" class="admin-signout-button">
+                    <span aria-hidden="true">↪</span> Sign out
+                </button>
             </nav>
 
         </aside>
@@ -68,18 +93,23 @@
         <!-- MAIN CONTENT -->
         <main class="admin-main">
 
+            <form id="admin-global-search" class="admin-global-search" role="search" autocomplete="off">
+                <label class="admin-global-search-label" for="admin-global-search-input">Search admin content</label>
+                <span class="admin-global-search-icon" aria-hidden="true">⌕</span>
+                <input id="admin-global-search-input" type="search" placeholder="Search anything…" aria-controls="admin-global-search-results">
+                <button type="submit" aria-label="Search admin content">Search</button>
+                <div id="admin-global-search-results" class="admin-global-search-results" role="listbox" aria-label="Search results" hidden></div>
+            </form>
+
             <header class="admin-header">
                 <div>
                     <h1>Admin Dashboard</h1>
                     <p>Manage your GDSON-SHOPPING store.</p>
                 </div>
                 <div class="admin-header-actions">
-                    <button type="button" id="admin-signout-button" class="admin-signout-button">
-                        Sign out
-                    </button>
                     <button type="button" id="admin-theme-toggle" class="admin-theme-toggle"
-                            aria-label="Switch to light mode" aria-pressed="false">
-                        Use Light Mode
+                            aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
+                        <span id="admin-theme-icon" aria-hidden="true">☼</span>
                     </button>
                 </div>
             </header>

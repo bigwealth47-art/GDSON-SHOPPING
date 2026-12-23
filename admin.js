@@ -810,8 +810,10 @@ if (forgotPasswordButton) {
         if (!adminThemeToggle) return;
         const isDark = document.documentElement.dataset.theme === "dark";
         const action = isDark ? "light" : "dark";
-        adminThemeToggle.textContent = "Use " + action.charAt(0).toUpperCase() + action.slice(1) + " Mode";
+        const themeIcon = document.getElementById("admin-theme-icon");
+        if (themeIcon) themeIcon.textContent = isDark ? "☼" : "☾";
         adminThemeToggle.setAttribute("aria-label", "Switch to " + action + " mode");
+        adminThemeToggle.setAttribute("title", "Switch to " + action + " mode");
         adminThemeToggle.setAttribute("aria-pressed", String(isDark));
     }
 
