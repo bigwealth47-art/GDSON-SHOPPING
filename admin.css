@@ -2366,3 +2366,14 @@ html[data-theme="dark"] .messages-unread-badge { border-color: #D4AF37; backgrou
     font-weight: 500;
     letter-spacing: .16em;
 }
+.admin-main { position: relative; }
+.admin-main > .admin-header .admin-theme-toggle {
+    position: absolute;
+    z-index: 40;
+    top: clamp(12px, 2vw, 24px);
+    right: clamp(12px, 2vw, 24px);
+}
+@media (max-width: 760px) {
+    .admin-main > .admin-header .admin-theme-toggle { top: 8px; right: 8px; }
+    .admin-global-search { padding-right: 58px; }
+}
