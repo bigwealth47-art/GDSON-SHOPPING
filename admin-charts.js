@@ -5,13 +5,13 @@ let salesReportChart = null;
 function salesReportChartPalette() {
     const dark = document.documentElement.dataset.theme === "dark";
     return {
-        text: dark ? "#dce8e0" : "#52645a",
-        muted: dark ? "#a5b5aa" : "#738178",
-        grid: dark ? "rgba(205, 226, 211, .12)" : "rgba(56, 83, 65, .1)",
-        surface: dark ? "#1a251e" : "#f7faf8",
-        tooltip: dark ? "#26362c" : "#173b29",
-        green: dark ? "#48bd7d" : "#218653",
-        greenFill: dark ? "rgba(72, 189, 125, .2)" : "rgba(33, 134, 83, .12)"
+        text: dark ? "#f4eee0" : "#504321",
+        muted: dark ? "#b9b2a3" : "#756a50",
+        grid: dark ? "rgba(212, 175, 55, .16)" : "rgba(117, 94, 31, .14)",
+        surface: dark ? "#201d17" : "#f8f3e6",
+        tooltip: dark ? "#171510" : "#332a16",
+        green: dark ? "#D4AF37" : "#a98417",
+        greenFill: dark ? "rgba(212, 175, 55, .2)" : "rgba(169, 132, 23, .14)"
     };
 }
 
@@ -117,7 +117,10 @@ function updateAdminCharts(orders) {
                 datasets: [{
                     label: "Order Value (₦)",
                     data: monthlyValues,
-                    backgroundColor: "#287a61"
+                    backgroundColor: "#D4AF37",
+                    borderColor: "#F1D27A",
+                    borderWidth: 1,
+                    borderRadius: 6
                 }]
             },
             options: {
@@ -139,13 +142,9 @@ function updateAdminCharts(orders) {
                 labels: statuses,
                 datasets: [{
                     data: statusCounts,
-                    backgroundColor: [
-                        "#f1c40f",
-                        "#3498db",
-                        "#9b59b6",
-                        "#287a61",
-                        "#e74c3c"
-                    ]
+                    backgroundColor: ["#D4AF37", "#F1D27A", "#a98417", "#8c6c13", "#66500f"],
+                    borderColor: "#171510",
+                    borderWidth: 2
                 }]
             },
             options: {

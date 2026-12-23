@@ -539,8 +539,104 @@ document.addEventListener("DOMContentLoaded", async function() {
     const adminAuthGate = document.getElementById("admin-auth-gate");
     const adminAuthForm = document.getElementById("admin-auth-form");
     const adminAuthMessage = document.getElementById("admin-auth-message");
+    const adminWelcome = document.getElementById("admin-welcome");
+    const adminAuthCard = document.getElementById("admin-auth-card");
+    const adminWelcomeSignin = document.getElementById("admin-welcome-signin");
+    const globalSearchForm = document.getElementById("admin-global-search");
+    const globalSearchInput = document.getElementById("admin-global-search-input");
+    const globalSearchResults = document.getElementById("admin-global-search-results");
     let adminFirebaseAuth;
     let adminFirebaseAuthSdk;
+
+    function searchAdminContent(query) {
+        const needle = query.trim().toLowerCase();
+        if (!globalSearchResults || !needle) {
+            if (globalSearchResults) {
+                globalSearchResults.replaceChildren();
+                globalSearchResults.hidden = true;
+            }
+            return;
+        }
+
+        const results = [];
+        (Array.isArray(adminProducts) ? adminProducts : []).forEach(function(product) {
+            const searchable = [product.name, product.category, product.description].join(" ").toLowerCase();
+            if (searchable.includes(needle)) results.push({ type: "Product", label: product.name, section: "products", query: product.name });
+        });
+
+        const customers = new Map();
+        getAdminOrders().forEach(function(order) {
+            const email = String(order.customerEmail || "").trim().toLowerCase();
+            if (email && !customers.has(email)) {
+                customers.set(email, { name: order.customerName || order.customer || "Unknown customer", email: email });
+            }
+            const orderSearchable = [order.orderID, order.customerName, order.customer, order.customerEmail,
+                order.status, JSON.stringify(order.items || order.products || "")].join(" ").toLowerCase();
+            if (orderSearchable.includes(needle)) {
+                results.push({ type: "Order", label: "Order " + (order.orderID || "Unknown") + " · " + (order.customerName || order.customer || "Customer"), section: "orders", query: order.orderID || order.customerEmail || needle });
+            }
+        });
+        customers.forEach(function(customer) {
+            if ((customer.name + " " + customer.email).toLowerCase().includes(needle)) {
+                results.push({ type: "Customer", label: customer.name + " · " + customer.email, section: "customers", query: customer.name });
+            }
+        });
+
+        globalSearchResults.replaceChildren();
+        results.slice(0, 12).forEach(function(result) {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "admin-global-search-result";
+            option.setAttribute("role", "option");
+            const kind = document.createElement("span");
+            kind.className = "admin-global-search-result-type";
+            kind.textContent = result.type;
+            const label = document.createElement("span");
+            label.textContent = result.label;
+            option.append(kind, label);
+            option.addEventListener("click", function() {
+                const target = document.getElementById(result.section);
+                if (result.section === "customers") {
+                    const input = document.getElementById("customer-search");
+                    if (input) { input.value = result.query; input.dispatchEvent(new Event("input", { bubbles: true })); }
+                } else if (result.section === "orders") {
+                    const input = document.getElementById("order-search");
+                    if (input) { input.value = result.query; input.dispatchEvent(new Event("input", { bubbles: true })); }
+                } else {
+                    adminProductCategoryFilter = "all";
+                    const category = document.getElementById("admin-product-category-filter");
+                    if (category) category.value = "all";
+                    renderAdminProducts(adminProducts);
+                }
+                if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                globalSearchResults.hidden = true;
+                globalSearchInput.blur();
+            });
+            globalSearchResults.appendChild(option);
+        });
+        if (!results.length) {
+            const empty = document.createElement("p");
+            empty.className = "admin-global-search-empty";
+            empty.textContent = "No matching products, customers, or orders.";
+            globalSearchResults.appendChild(empty);
+        }
+        globalSearchResults.hidden = false;
+    }
+
+    if (globalSearchInput) globalSearchInput.addEventListener("input", function() { searchAdminContent(globalSearchInput.value); });
+    if (globalSearchForm) globalSearchForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        searchAdminContent(globalSearchInput ? globalSearchInput.value : "");
+        globalSearchResults?.querySelector(".admin-global-search-result")?.click();
+    });
+
+    if (adminWelcomeSignin) {
+        adminWelcomeSignin.addEventListener("click", function() {
+            if (adminWelcome) adminWelcome.hidden = true;
+            if (adminAuthCard) adminAuthCard.hidden = false;
+            document.getElementById("admin-auth-email")?.focus();
+        });
+    }
 
     document.documentElement.classList.add("admin-auth-pending");
 
