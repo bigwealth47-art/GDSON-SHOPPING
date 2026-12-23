@@ -2317,7 +2317,13 @@ html[data-theme="dark"] .messages-unread-badge { border-color: #D4AF37; backgrou
 
 /* Keep the admin welcome brand visible at the top of narrow phone screens. */
 @media (max-width: 680px) {
-    .admin-auth-gate { padding-top: max(92px, calc(env(safe-area-inset-top) + 76px)) !important; }
+    .admin-auth-gate {
+        display: block !important;
+        min-height: 100dvh;
+        padding: max(145px, calc(env(safe-area-inset-top) + 100px)) 14px max(28px, env(safe-area-inset-bottom)) !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
     .admin-auth-topbar {
         position: fixed !important;
         z-index: 3100 !important;
@@ -2350,4 +2356,13 @@ html[data-theme="dark"] .messages-unread-badge { border-color: #D4AF37; backgrou
     .admin-auth-brand-divider { display: none !important; }
     .admin-auth-brand-section { display: block !important; color: #c1baaa !important; font-size: .58rem !important; font-weight: 500 !important; white-space: nowrap !important; }
     .admin-auth-theme-toggle { grid-column: 2 !important; grid-row: 1 !important; }
+    .admin-welcome,
+    .admin-auth-card { width: 100%; max-width: 560px; margin: 0 auto 20px; }
+}
+.admin-welcome-brand {
+    margin: 0 0 9px;
+    color: #c1baaa;
+    font-size: clamp(.82rem, 1.4vw, .96rem);
+    font-weight: 500;
+    letter-spacing: .16em;
 }
