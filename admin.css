@@ -404,6 +404,83 @@ body {
         margin: 15px 0;
     }
 }
+
+.admin-auth-gate {
+    position: fixed;
+    padding: max(78px, calc(env(safe-area-inset-top) + 62px)) clamp(14px, 4vw, 34px) max(22px, env(safe-area-inset-bottom));
+}
+.admin-auth-topbar {
+    position: absolute;
+    z-index: 2;
+    top: max(13px, env(safe-area-inset-top));
+    right: clamp(14px, 4vw, 34px);
+    left: clamp(14px, 4vw, 34px);
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid rgba(212,175,55,.22);
+}
+.admin-auth-topbar .admin-auth-eyebrow { margin: 0; color: #F1D27A; font-size: .7rem; letter-spacing: .16em; }
+.admin-auth-brand { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: clamp(10px, 2vw, 18px); color: #e8e2d4; }
+.admin-auth-brand-name { color: #F1D27A; font-size: clamp(.82rem, 1.6vw, .96rem); font-weight: 500; letter-spacing: .09em; white-space: nowrap; }
+.admin-auth-brand-divider { width: 1px; height: 17px; flex: 0 0 1px; background: rgba(241,210,122,.48); }
+.admin-auth-brand-section { color: #c1baaa; font-size: .68rem; font-weight: 500; letter-spacing: .16em; white-space: nowrap; }
+.admin-auth-theme-toggle {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 1px solid rgba(241,210,122,.5);
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(212,175,55,.2), rgba(23,22,19,.96));
+    color: #F1D27A;
+    font-size: 1.35rem;
+    cursor: pointer;
+    box-shadow: 0 7px 20px rgba(0,0,0,.24), inset 0 0 0 3px rgba(212,175,55,.05);
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.admin-auth-theme-toggle:hover { transform: translateY(-2px) rotate(8deg); background: rgba(212,175,55,.2); box-shadow: 0 9px 24px rgba(212,175,55,.16); }
+.admin-auth-theme-toggle:focus-visible { outline: 3px solid rgba(241,210,122,.55); outline-offset: 3px; }
+.admin-auth-theme-toggle span { line-height: 1; }
+.admin-welcome {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(100%, 930px);
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,.48), 0 0 0 1px rgba(212,175,55,.08);
+}
+.admin-welcome::before {
+    position: absolute;
+    z-index: -1;
+    top: -170px;
+    right: -130px;
+    width: 360px;
+    height: 360px;
+    border: 1px solid rgba(241,210,122,.14);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgba(212,175,55,.025), 0 0 0 58px rgba(212,175,55,.018);
+    content: "";
+    pointer-events: none;
+}
+.admin-welcome h1 { max-width: 620px; font-size: clamp(2.5rem, 6.8vw, 5.3rem); }
+.admin-welcome-operations { position: relative; border-color: rgba(212,175,55,.32); background: linear-gradient(155deg, rgba(212,175,55,.12), rgba(15,14,12,.78) 62%); }
+.admin-welcome-highlights li { transition: transform .2s ease, color .2s ease, padding-left .2s ease, background-color .2s ease; }
+.admin-welcome-highlights li:hover { transform: translateX(5px); padding-left: 7px; color: #F1D27A; }
+.admin-welcome-highlights li span { transition: transform .2s ease; }
+.admin-welcome-highlights li:hover span { transform: translateX(2px); }
+@media (max-width: 680px) {
+    .admin-auth-brand { max-width: calc(100% - 56px); gap: 9px; }
+    .admin-auth-brand-name { font-size: .76rem; }
+    .admin-auth-brand-section { font-size: .58rem; letter-spacing: .12em; }
+    .admin-welcome { border-radius: 18px; }
+    .admin-welcome h1 { font-size: clamp(2.15rem, 10vw, 3.5rem); }
+    .admin-welcome-operations { margin-top: 2px; }
+}
 /* PRODUCT IMAGE UPLOAD BOXES */
 .image-upload-grid {
     display: flex;

@@ -545,6 +545,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     const globalSearchForm = document.getElementById("admin-global-search");
     const globalSearchInput = document.getElementById("admin-global-search-input");
     const globalSearchResults = document.getElementById("admin-global-search-results");
+    const adminAuthThemeToggle = document.getElementById("admin-auth-theme-toggle");
     let adminFirebaseAuth;
     let adminFirebaseAuthSdk;
 
@@ -629,6 +630,26 @@ document.addEventListener("DOMContentLoaded", async function() {
         searchAdminContent(globalSearchInput ? globalSearchInput.value : "");
         globalSearchResults?.querySelector(".admin-global-search-result")?.click();
     });
+
+    function updateAdminAuthThemeButton() {
+        if (!adminAuthThemeToggle) return;
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const action = isDark ? "light" : "dark";
+        const icon = document.getElementById("admin-auth-theme-icon");
+        if (icon) icon.textContent = isDark ? "☼" : "☾";
+        adminAuthThemeToggle.setAttribute("aria-label", "Switch to " + action + " mode");
+        adminAuthThemeToggle.setAttribute("title", "Switch to " + action + " mode");
+        adminAuthThemeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+    updateAdminAuthThemeButton();
+    if (adminAuthThemeToggle) {
+        adminAuthThemeToggle.addEventListener("click", function() {
+            const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = nextTheme;
+            try { localStorage.setItem("gdson-theme", nextTheme); } catch (_) {}
+            updateAdminAuthThemeButton();
+        });
+    }
 
     if (adminWelcomeSignin) {
         adminWelcomeSignin.addEventListener("click", function() {
@@ -815,6 +836,7 @@ if (forgotPasswordButton) {
         adminThemeToggle.setAttribute("aria-label", "Switch to " + action + " mode");
         adminThemeToggle.setAttribute("title", "Switch to " + action + " mode");
         adminThemeToggle.setAttribute("aria-pressed", String(isDark));
+        updateAdminAuthThemeButton();
     }
 
     if (adminThemeToggle) {
