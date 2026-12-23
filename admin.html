@@ -15,17 +15,27 @@
             document.documentElement.dataset.theme = "dark";
         }
     </script>
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=20261223-phone-nav-2">
 </head>
 
 <body>
 
     <section id="admin-auth-gate" class="admin-auth-gate" aria-label="Admin access">
+        <nav class="admin-auth-topbar" aria-label="Admin welcome navigation">
+            <div class="admin-auth-brand" aria-label="GDSON-SHOPPING, Store Operations">
+                <span class="admin-auth-brand-name">GDSON-SHOPPING</span>
+                <span class="admin-auth-brand-divider" aria-hidden="true"></span>
+                <span class="admin-auth-brand-section">STORE OPERATIONS</span>
+            </div>
+            <button type="button" id="admin-auth-theme-toggle" class="admin-auth-theme-toggle"
+                    aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
+                <span id="admin-auth-theme-icon" aria-hidden="true">☼</span>
+            </button>
+        </nav>
         <section id="admin-welcome" class="admin-welcome" aria-labelledby="admin-welcome-title">
             <div class="admin-welcome-layout">
                 <div class="admin-welcome-copy">
-                    <p class="admin-auth-eyebrow">GD SHOPPING · STORE OPERATIONS</p>
-                    <h1 id="admin-welcome-title">GD SHOPPING<br><span>ADMIN PANEL</span></h1>
+                    <h1 id="admin-welcome-title">ADMIN<br><span>PANEL</span></h1>
                     <p class="admin-welcome-lead">Welcome to the workspace behind a smoother shopping experience.</p>
                     <p class="admin-welcome-description">GD SHOPPING brings customers quality finds, everyday essentials, and a convenient way to shop. This panel helps keep that experience running by bringing your store’s key operations together.</p>
                 </div>
